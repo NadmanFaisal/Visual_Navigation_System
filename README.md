@@ -38,7 +38,8 @@ Then remove previous builds files in the build folder using:
 ```
 rm -f -r * 
 ```
-**NOTE**: Ensure you are in the build file when writing this command since it deletes all files within the folder.
+> [!WARNING]
+> Ensure you are in the build file when writing this command since it deletes all files within the folder.
 
 Finally, create the build files and run the project using:
 
@@ -52,7 +53,8 @@ That's it, you have built and ran the program locally!
 
 ### Dockerized Build
 
-**NOTE**: To start, remove the build folder you have in your project to ensure no issues arise when Docker tries to make their own build folder.
+> [!IMPORTANT]
+> To start, remove the build folder you have in your project to ensure no issues arise when Docker tries to make their own build folder.
 
 To build the project in a docker container, start a terminal and navigate to the source folder then run:
 ```
