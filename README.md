@@ -49,7 +49,19 @@ make
 make test
 ```
 
-That's it, you have built and ran the program locally!
+You have built the program, to run it you can type:
+
+```
+./helloworld 23
+```
+
+Then it will output:
+
+```
+Last Name, First Name; 23 is a prime number? 1
+```
+
+That's it, you have built and ran the program through a docker container!
 
 ### Dockerized Build
 
