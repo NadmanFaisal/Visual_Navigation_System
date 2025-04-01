@@ -1,93 +1,124 @@
 # 2025-group-07
 
+# Setup
 
+This will walk you through a guide on the tools you need as well as how to clone, build and run the project
 
-## Getting started
+## Tools to use
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+- [GitLab/GitHub](https://github.com/)
+- [Multipass (Ubuntu)](https://canonical.com/multipass)
+- [Local LLM (Mistral)](https://ollama.com/library/mistral)
+- [Docker](https://www.docker.com/)
+- [VSCode](https://code.visualstudio.com/)
+    - [CMake extension for VSCode](https://marketplace.visualstudio.com/items?itemName=twxs.cmake)
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+## Cloning the Project
 
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+Before building the project, please clone the project using your SSH key. To clone this repository, open a new folder and navigate it through your command line and write in your command line:-
 
 ```
-cd existing_repo
-git remote add origin https://git.chalmers.se/courses/dit638/students/2025-group-07.git
-git branch -M main
-git push -uf origin main
+git clone git@git.chalmers.se:courses/dit638/students/2025-group-07.git
 ```
 
-## Integrate with your tools
 
-- [ ] [Set up project integrations](https://git.chalmers.se/courses/dit638/students/2025-group-07/-/settings/integrations)
+## Building the project
 
-## Collaborate with your team
+After you have cloned the project, you can build it in two ways:-
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+### Local Build
 
-## Test and Deploy
+To build the project locally, please navigate to the build file using your terminal and write:
 
-Use the built-in continuous integration in GitLab.
+```
+cd build
+```
+Then remove previous builds files in the build folder using:
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+```
+rm -f -r * 
+```
+> [!WARNING]
+> Ensure you are in the build file when writing this command since it deletes all files within the folder.
 
-***
+Finally, create the build files and run the project using:
 
-# Editing this README
+```
+cmake ..
+make
+make test
+```
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+You have built the program, to run it you can type:
 
-## Suggestions for a good README
+```
+./helloworld 23
+```
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+Then it will output:
 
-## Name
-Choose a self-explaining name for your project.
+```
+Last Name, First Name; 23 is a prime number? 1
+```
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+That's it, you have built and ran the program through a docker container!
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+### Dockerized Build
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+> [!IMPORTANT]
+> To start, remove the build folder you have in your project to ensure no issues arise when Docker tries to make their own build folder.
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+To build the project in a docker container, start a terminal and navigate to the source folder then run:
+```
+docker build -t 2025-group-07/example:latest -f Dockerfile .
+```
+If the build was created successfully, run:
+```
+docker run --rm 2025-group-07/example:latest 42
+```
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+That's it, you have built and ran the program through a docker container!
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+# Project Workflow
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+As a group working on this project, we set standards and steps while working to minimize errors, reduce time waste and deliver a product that meets the expectation of this course.
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+## Git Workflow
+To follow a seamless Git process, we ensure that every member uses this concept when developing a feature:-
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+**Feature Branching**: Branches are to be made according to atomic features.
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+**Code Review**: Code review is done by someone who has not contributed to the branch at all. In the case that everyone in the group has contributed to the branch, the person with the least merge reviews will be posted as the reviewer. 
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+The reviewer must ensure that the functionality of the newly added feature is functioning as well as not breaking any other features of the system. If otherwise, the review will leave a review stating where the bug occurred in what line/ in what code module or features that it has broken, so that the Assignee can fix the occurred bug.
 
-## License
-For open source projects, say how it is licensed.
+**Branch Merges**: Branches are created from the main, and merged to main. In the case that a branch (branch-2) has been made from another branch (branch-1), then branch-2 should be merged to branch-1, then branch-1 will be merged to main. Branches that are being merged to main must follow the “Code Review” convention stated above.
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+**Bug Fixes**: Bugs found after merging to main will be fixed by creating a bug-branch, which follows the convention of “Branch merges” as above.
+
+**Git Commits**: The commits must contain atomic implementation and not simple code line fixes unless it's a bug fix branch. (need language restructure). The implementation name’s first word must be imperative and kept short to a single sentence. Any further explanation should go to the body of the commit by using -m. For example, if you co-authored a user or explanation to a commit.
+
+### Git Commit Structure
+
+```
+“#<issue num> implementation_name”
+
+“#<issue num> implementation_name -m “Co-author: @author””
+```
+
+Examples:-
+```
+git commit -m “#01 implemented car steering method”
+
+git commit -m “#01 implemented car steering method” -m “Co-author: @cid, @cid”
+```
+
+
+## Process & Team Management
+
+**Adding New Feature**: New implementations are added through initiating a new issue and having a separate branch for it. Developers will be assigned to work on it, based on their learning and interest.
+
+**Fixing unexpected behaviours in existing features**: Unexpected behaviours in existing features shall follow the same concept as described in the “Bug fixes” convention stated in the Git Workflow section.
+
+# License
+The team has chosen to use the MIT license. **Reason to choose**: A short and simple permissive license with conditions only requiring preservation of copyright and license notices. Licensed works, modifications, and larger works may be distributed under different terms and without source code. 
