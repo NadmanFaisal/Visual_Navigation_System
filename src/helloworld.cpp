@@ -5,7 +5,7 @@ int main(int argc, char **argv) {
     if (argc == 2) {
         int number = std::stoi(argv[1]);
         PrimeChecker pc;
-        std::cout << "Jasser, Mohamed Taha; " << number << " is a prime number? " << pc.isPrime(number) << std::endl;
+        std::cout << "LastName, FirstName; " << number << " is a prime number? " << pc.isPrime(number) << std::endl; //name field reset
     }
     return 0;
 }
