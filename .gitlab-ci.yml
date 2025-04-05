@@ -37,11 +37,7 @@ before_script:
 build-and-test:
   tags:
     - docker-build
-  stage: build
-  rules:
-    - if: $CI_COMMIT_TAG
-      when: never 
-    - when: on_success
+_success
   script:
     - docker build -f src/Dockerfile .
 
