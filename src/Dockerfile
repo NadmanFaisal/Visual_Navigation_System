@@ -11,13 +11,12 @@ RUN apt-get install -y --no-install-recommends \
     cmake \
     build-essential
 
-ADD . /opt/sources
+ADD src /opt/sources
 WORKDIR /opt/sources
 
-RUN cd /opt/sources && \
-    mkdir build && \
-    cd build && \
-    cmake -D CMAKE_BUILD_TYPE=Release .. && \
+RUN mkdir build
+WORKDIR /opt/sources/build
+RUN cmake -D CMAKE_BUILD_TYPE=Release .. && \
     make && make test && cp helloworld /tmp
 
 ##################################################
