@@ -57,3 +57,5 @@ release:
   script:
     - docker build -f src/Dockerfile -t "$CI_REGISTRY_IMAGE":"$CI_COMMIT_TAG" .
     - docker push "$CI_REGISTRY_IMAGE":"$CI_COMMIT_TAG"
+  dependencies:
+    - build-and-test
