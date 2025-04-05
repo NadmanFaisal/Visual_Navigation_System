@@ -15,7 +15,7 @@ ADD . /opt/sources
 WORKDIR /opt/sources
 
 RUN cd /opt/sources && \
-    mkdir build && \
+    mkdir src/build && \
     cd build && \
     cmake -D CMAKE_BUILD_TYPE=Release .. && \
     make && make test && cp helloworld /tmp
