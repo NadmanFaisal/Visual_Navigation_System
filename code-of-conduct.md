@@ -23,6 +23,4 @@
 
 
 6. **How do you plan to ensure responsible use of LLMs in your project, and how do you transparently and traceably document the use of LLMs?**  
-    
-    
     LLM will be used for tasks where we think it can have judgmental effects and align with our thinking and provide output that will be verified through external sources. Each member can use LLM for their assigned task while storing screenshots of the conversation and also by providing supporting references that prove the output is legitimate. Alternatively, we will export the chat history to show the use of the LLM session throughout the assignment solution. Either way, for both scenarios, we will and must provide external non-LMM (Googled) sources that show evidence of the LLM solution for credibility.
