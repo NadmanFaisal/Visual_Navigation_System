@@ -11,7 +11,34 @@
     Weekly and on-demand meetings (remotely and/or on-site) will be performed, where we will discuss the progress and places of improvement. The meetings will help the team to gain information about overall tasks performed and share what they learnt. Using pair programming techniques could help facilitate idea generation and improve the quality of the knowledge transferred when coding together. 
 
 4. **What is our usual communication plan?**
-    Communication shall be done through Discord, where members can voice their issues, concerns, or questions through the general chat and hop on assignment meetings or pair programs through the voice chats. 
+    We divide our communication into two different aspects:
+
+    **Digital:-**
+
+    - Frequency: Every working day unless it was mentioned not to meet, it is not needed, or the team is meeting physically. 
+
+    - Place: Through the Discord server
+
+    - Time: 2:15 pm to 4 pm
+
+    - Reason: More flexible, accessible, and time-efficient.
+    
+    - Exceptions: Communication shall be done through Discord, where members can voice their issues, concerns, or questions through the general chat and hop on   assignment meetings or pair programs through voice chats.
+
+    **Physical (On-site):-**
+
+    - Frequency: 1-2 times per week 
+
+    - Place: Kuggen
+
+    - Time: TBD before meetings in the Discord channel well in advance.
+
+    - Reason: For higher teamwork alignment and to encourage brainstorming
+
+    - Exceptions: Members with a valid excuse not to attend the on-site meeting. However, they must attend it through digital means unless the excuse is  critical. 
+
+    In common, all meetings will be ruled by a simple agenda preparation if the topic is broad or the meeting has several points to be discussed. A conflict    will be resolved by compromising each member's needs and reaching a common ground. If they still argue, we will bring in a mediator to resolve the issue   and give his idea/suggestion. If an urgent meeting is needed out of schedule, the team should prioritise it and work to accommodate a call or a meeting if    possible. All previous meeting attributes, such as frequency, place, time, reason, and exceptions are dynamic and adaptive to teams’ needs changes and     hence, are a subject for later improvement if issues are to be detected.
+ 
 
 5. **How will we solve conflicts?**
 
