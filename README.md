@@ -11,6 +11,9 @@
   <a href="https://git.chalmers.se/courses/dit638/students/2025-group-07/-/commits/main"><img alt="coverage report" src="https://git.chalmers.se/courses/dit638/students/2025-group-07/badges/main/coverage.svg" />
   </a>
 
+  <a href="https://git.chalmers.se/courses/dit638/students/2025-group-07/-/releases"><img alt="Latest Release" src="https://git.chalmers.se/courses/dit638/students/2025-group-07/-/badges/release.svg" />
+  </a>
+
 </div>
 
 
