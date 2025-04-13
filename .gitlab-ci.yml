@@ -46,7 +46,7 @@ build-and-test:
     - docker build -f src/Dockerfile .
 
 coverage:
-  image: gcc:latest
+  image: ubuntu:16.04
   tags:
     - docker-build
   stage: build
