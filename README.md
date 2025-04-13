@@ -2,7 +2,17 @@
 
 # Project Status
 
-<a href="https://git.chalmers.se/courses/dit638/students/2025-group-07/-/commits/main"><img alt="pipeline status" src="https://git.chalmers.se/courses/dit638/students/2025-group-07/badges/main/pipeline.svg" /></a>
+<div style="display: flex; gap: 10px; align-items: center;">
+
+  <a href="https://git.chalmers.se/courses/dit638/students/2025-group-07/-/commits/main">
+    <img alt="pipeline status" src="https://git.chalmers.se/courses/dit638/students/2025-group-07/badges/main/pipeline.svg" />
+  </a>
+
+  <a href="https://git.chalmers.se/courses/dit638/students/2025-group-07/-/commits/main"><img alt="coverage report" src="https://git.chalmers.se/courses/dit638/students/2025-group-07/badges/main/coverage.svg" />
+  </a>
+
+</div>
+
 
 # Setup
 
