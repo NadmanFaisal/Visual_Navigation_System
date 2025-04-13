@@ -56,9 +56,11 @@ coverage:
     - ls 
     - cd src
     - ls
-    - g++ -std=c++11 -Wall --coverage -fprofile-arcs -ftest-coverage PrimeChecker.cpp helloworld.cpp -o helloworld
-    - ./helloworld
-    - ls
+    - g++ -std=c++11 -Wall --coverage -fprofile-arcs -ftest-coverage
+    - mkdir build
+    - cd build
+    - cmake ..
+    - make && make test && cp helloworld /tmp
     - gcov helloworld.cpp
     - lcov --directory . --capture --output-file coverage.info
     - lcov --list coverage.info
