@@ -1,1 +1,0 @@
-/opt/homebrew/bin/aarch64-apple-darwin24-g++-14 -g -arch arm64 -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX15.2.sdk -Wl,-search_paths_first -Wl,-headerpad_max_install_names "CMakeFiles/helloworld-Runner.dir/TestPrimeChecker.cpp.o" "CMakeFiles/helloworld-Runner.dir/PrimeChecker.cpp.o" -o helloworld-Runner

@@ -1,5 +1,0 @@
-/Users/zahidhasan/data-exchange-folder/2025-group-07/build/CMakeFiles/helloworld.dir
-/Users/zahidhasan/data-exchange-folder/2025-group-07/build/CMakeFiles/helloworld-Runner.dir
-/Users/zahidhasan/data-exchange-folder/2025-group-07/build/CMakeFiles/test.dir
-/Users/zahidhasan/data-exchange-folder/2025-group-07/build/CMakeFiles/edit_cache.dir
-/Users/zahidhasan/data-exchange-folder/2025-group-07/build/CMakeFiles/rebuild_cache.dir
