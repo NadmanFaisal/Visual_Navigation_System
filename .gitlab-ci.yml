@@ -46,7 +46,7 @@ build-and-test:
     - docker build -f src/Dockerfile .
 
 coverage:
-  image: ubuntu:16.04
+  image: gcc:latest
   tags:
     - docker-build
   stage: build
@@ -56,7 +56,7 @@ coverage:
     - ls 
     - cd src
     - ls
-    - g++ -Wall --coverage -fprofile-arcs -ftest-coverage helloworld.cpp -o helloworld
+    - g++ -std=c++11 -Wall --coverage -fprofile-arcs -ftest-coverage helloworld.cpp -o helloworld
     - ./helloworld
     - ls
     - gcov helloworld.cpp
