@@ -62,6 +62,13 @@ coverage:
     - gcov helloworld.cpp
     - lcov --directory . --capture --output-file coverage.info
     - lcov --list coverage.info
+  artifacts:
+    paths:
+      - src/coverage.info
+    reports:
+      coverage_report:
+        coverage_format: lcov
+        path: src/coverage.info
 
 # This section describes what shall be done to deploy artefacts from the project.
 release:
