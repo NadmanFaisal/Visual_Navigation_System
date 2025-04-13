@@ -55,7 +55,7 @@ coverage:
     - ls 
     - cd src
     - ls
-    - g++ -Wall --coverage -fprofile-arcs -ftest-coverage helloworld.cpp -o helloworld
+    - gcc -Wall --coverage -fprofile-arcs -ftest-coverage helloworld.cpp -o helloworld
     - ./helloworld
     - ls
     - gcov helloworld.cpp
