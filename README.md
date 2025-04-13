@@ -1,5 +1,9 @@
 # 2025-group-07
 
+# Project Status
+
+<a href="https://git.chalmers.se/courses/dit638/students/2025-group-07/-/commits/main"><img alt="pipeline status" src="https://git.chalmers.se/courses/dit638/students/2025-group-07/badges/main/pipeline.svg" /></a>
+
 # Setup
 
 This will walk you through a guide on the tools you need as well as how to clone, build and run the project

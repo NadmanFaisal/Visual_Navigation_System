@@ -1,0 +1,26 @@
+[
+{
+  "directory": "/Users/zahidhasan/data-exchange-folder/2025-group-07/build",
+  "command": "/opt/homebrew/bin/aarch64-apple-darwin24-g++-14   -g -std=gnu++11 -arch arm64 -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX15.2.sdk -o CMakeFiles/helloworld.dir/helloworld.cpp.o -c /Users/zahidhasan/data-exchange-folder/2025-group-07/src/helloworld.cpp",
+  "file": "/Users/zahidhasan/data-exchange-folder/2025-group-07/src/helloworld.cpp",
+  "output": "CMakeFiles/helloworld.dir/helloworld.cpp.o"
+},
+{
+  "directory": "/Users/zahidhasan/data-exchange-folder/2025-group-07/build",
+  "command": "/opt/homebrew/bin/aarch64-apple-darwin24-g++-14   -g -std=gnu++11 -arch arm64 -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX15.2.sdk -o CMakeFiles/helloworld.dir/PrimeChecker.cpp.o -c /Users/zahidhasan/data-exchange-folder/2025-group-07/src/PrimeChecker.cpp",
+  "file": "/Users/zahidhasan/data-exchange-folder/2025-group-07/src/PrimeChecker.cpp",
+  "output": "CMakeFiles/helloworld.dir/PrimeChecker.cpp.o"
+},
+{
+  "directory": "/Users/zahidhasan/data-exchange-folder/2025-group-07/build",
+  "command": "/opt/homebrew/bin/aarch64-apple-darwin24-g++-14   -g -std=gnu++11 -arch arm64 -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX15.2.sdk -o CMakeFiles/helloworld-Runner.dir/TestPrimeChecker.cpp.o -c /Users/zahidhasan/data-exchange-folder/2025-group-07/src/TestPrimeChecker.cpp",
+  "file": "/Users/zahidhasan/data-exchange-folder/2025-group-07/src/TestPrimeChecker.cpp",
+  "output": "CMakeFiles/helloworld-Runner.dir/TestPrimeChecker.cpp.o"
+},
+{
+  "directory": "/Users/zahidhasan/data-exchange-folder/2025-group-07/build",
+  "command": "/opt/homebrew/bin/aarch64-apple-darwin24-g++-14   -g -std=gnu++11 -arch arm64 -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX15.2.sdk -o CMakeFiles/helloworld-Runner.dir/PrimeChecker.cpp.o -c /Users/zahidhasan/data-exchange-folder/2025-group-07/src/PrimeChecker.cpp",
+  "file": "/Users/zahidhasan/data-exchange-folder/2025-group-07/src/PrimeChecker.cpp",
+  "output": "CMakeFiles/helloworld-Runner.dir/PrimeChecker.cpp.o"
+}
+]
