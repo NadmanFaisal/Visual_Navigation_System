@@ -46,6 +46,8 @@ build-and-test:
     - docker build -f src/Dockerfile .
 
 coverage:
+  tags:
+    - docker-build
   stage: build
   before_script:
     - apt-get -qq update && apt-get -qq install -y make autoconf gcc g++ gcovr ggcov lcov
