@@ -67,6 +67,7 @@ coverage:
   artifacts:
     paths:
       - src/coverage.xml
+      - src/coverage.html
     reports:
       coverage_report:
         coverage_format: cobertura
