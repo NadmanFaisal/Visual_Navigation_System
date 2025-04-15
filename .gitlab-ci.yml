@@ -14,7 +14,7 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 # Which Docker image shall be used on the GitLab runner?
-image: docker:19.03.3
+image: docker:24.0.7
 
 # Details about how to connect to the Docker service to run this build.
 variables:
@@ -22,7 +22,7 @@ variables:
   DOCKER_TLS_CERTDIR: ""
 
 services:
-  - name: docker:19.03.3-dind
+  - name: docker:24.0.7-dind
 
 stages:
   - build
@@ -44,6 +44,32 @@ build-and-test:
     - when: on_success
   script:
     - docker build -f src/Dockerfile .
+
+coverage:
+  image: ubuntu:16.04
+  tags:
+    - docker-build
+  stage: build
+  before_script:
+    - apt-get -qq update && apt-get -qq install -y make autoconf gcc g++ gcovr ggcov lcov
+  script:
+    - ls 
+    - cd src
+    - ls
+    - g++ -std=c++11 -Wall --coverage -fprofile-arcs -ftest-coverage PrimeChecker.cpp helloworld.cpp -o helloworld
+    - ./helloworld
+    - ls
+    - gcov helloworld.cpp
+    - lcov --directory . --capture --output-file coverage.info
+    - lcov --list coverage.info
+    - gcovr --xml-pretty --exclude-unreachable-branches --print-summary -o coverage.xml --root ${CI_PROJECT_DIR}
+  artifacts:
+    paths:
+      - src/coverage.xml
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: src/coverage.xml
 
 # This section describes what shall be done to deploy artefacts from the project.
 release:
