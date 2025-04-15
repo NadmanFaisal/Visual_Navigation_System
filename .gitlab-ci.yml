@@ -62,6 +62,7 @@ coverage:
     - gcov helloworld.cpp
     - lcov --directory . --capture --output-file coverage.info
     - lcov --list coverage.info
+    - gcovr --html coverage.html
     - gcovr --xml-pretty --exclude-unreachable-branches --print-summary -o coverage.xml --root ${CI_PROJECT_DIR}
   artifacts:
     paths:
