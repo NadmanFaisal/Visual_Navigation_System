@@ -45,8 +45,8 @@ build-and-test:
   script:
     - docker buildx version
     - docker buildx create --use
-    - docker buildx build --platform linux/arm/v7,linux/arm64/v8,linux/amd64 --tag src/Dockerfile .
-  # - docker build -f src/Dockerfile .
+    - docker buildx build --platform linux/arm/v7,linux/arm64/v8,linux/amd64 --tag 2025-group-07/multiarch-example:gitlab . 
+    - docker build -f src/Dockerfile .
 
 coverage:
   image: ubuntu:16.04
