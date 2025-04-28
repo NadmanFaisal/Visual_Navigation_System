@@ -11,7 +11,7 @@ RUN apt-get install -y --no-install-recommends \
     cmake \
     build-essential
 
-ADD . /opt/sources
+ADD src /opt/sources
 WORKDIR /opt/sources
 
 RUN mkdir build
