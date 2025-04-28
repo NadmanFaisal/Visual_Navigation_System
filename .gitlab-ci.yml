@@ -43,6 +43,7 @@ build-and-test:
       when: never 
     - when: on_success
   script:
+    - docker buildx version 
     - docker build -f src/Dockerfile .
 
 coverage:
