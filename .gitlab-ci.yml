@@ -45,7 +45,7 @@ build-and-test:
   script:
     - docker buildx version
     - docker buildx create --use
-    - docker buildx build --platform linux/arm/v7,linux/arm64/v8,linux/amd64 --tag $CI_REGISTRY_IMAGE:latest src/
+    - docker buildx build --push --platform linux/arm/v7,linux/arm64/v8,linux/amd64 --tag $CI_REGISTRY_IMAGE:latest . 
     - docker build -f src/Dockerfile .
 
 coverage:
