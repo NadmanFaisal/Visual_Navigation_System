@@ -12,7 +12,7 @@ RUN apt-get install -y --no-install-recommends \
     build-essential \
     git
 
-ADD . /opt/sources/
+ADD src /opt/sources/
 WORKDIR /opt/sources
 
 RUN mkdir build
