@@ -9,9 +9,10 @@ RUN apt-get update -y && \
 
 RUN apt-get install -y --no-install-recommends \
     cmake \
-    build-essential
+    build-essential \
+    git
 
-ADD src /opt/sources
+ADD src /opt/sources/
 WORKDIR /opt/sources
 
 RUN mkdir build
