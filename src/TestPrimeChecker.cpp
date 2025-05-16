@@ -1,10 +1,10 @@
 #define CATCH_CONFIG_MAIN 
 
 #include "catch.hpp"
-#include "template-opencv.hpp"
+#include "PrimeChecker.hpp"
 
-TEST_CASE("Test Steering Clamp 1.")
+TEST_CASE("Test PrimeChecker 1.")
 {
-    SteeringAlgorithm sa;
-    REQUIRE(sa.clampSteering(35));
+    PrimeChecker pc;
+    REQUIRE(pc.isPrime(5));
 }
