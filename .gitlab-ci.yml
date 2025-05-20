@@ -50,14 +50,16 @@ build-and-test:
     - docker build -f Dockerfile .
 
 performance-test:
-  image: python:3.10
+  image: docker:24.0.7
+  services:
+    - name: docker:24.0.7-dind
   tags:
     - docker-build
   stage: test
   before_script:
     - echo "Installing dependencies..."
-    - apt-get update && apt-get install -y cmake g++ libopencv-dev
-    - pip install pandas matplotlib
+    - apk add --no-cache python3 py3-pip cmake g++ gcc libstdc++ opencv-dev curl
+    - pip3 install pandas matplotlib
     - docker info
     - docker build -f Dockerfile -t template-opencv .
     - docker build https://github.com/chalmers-revere/opendlv-video-h264-decoder.git#v0.0.5 -f Dockerfile -t h264decoder:v0.0.5
@@ -74,8 +76,11 @@ performance-test:
         docker run --rm --net=host --ipc=host -v /tmp:/tmp template-app \
           ./build/template-opencv --cid=111 --name=img --width=640 --height=480 > "results/$(basename ${rec%.rec}).csv";
 
+        docker stop decoder || true;
+
+        sleep 2;
       done
-      
+
     - echo "Plotting results..."
     - python3 scripts/plot_comparison.py results/ > comparison.log
   artifacts:
