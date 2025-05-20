@@ -75,7 +75,11 @@ performance-test:
         
         docker run --rm -d --net=host --ipc=host -v /tmp:/tmp h264decoder:v0.0.5 --cid=111 --name=img --width=640 --height=480 --file="$rec";
 
-        sleep 5;
+        for i in {1..10}; do
+          if [ -e /tmp/img ]; then break; fi
+          echo "Waiting for decoder to start...";
+          sleep 1;
+        done
         
         docker run --rm --net=host --ipc=host -v /tmp:/tmp template-app \
           ./build/template-opencv --cid=111 --name=img --width=640 --height=480 > "results/$(basename ${rec%.rec}).csv";
