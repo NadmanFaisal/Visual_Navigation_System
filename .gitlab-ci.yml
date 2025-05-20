@@ -75,30 +75,36 @@ performance-test:
         echo "Processing $rec..."
         
         rm -f /tmp/img
-        
+        base=$(basename "$rec")
+
+        if [ ! -s "$rec" ]; then
+          echo "Skipping $rec: File missing or empty."
+          continue
+        fi
+
         decoder_id=$(docker run -d --net=host --ipc=host \
-          -v "$PWD":/mnt \
+          -v "$(pwd)/src/recordings:/recordings" \
           -v /tmp:/tmp \
           h264decoder:v0.0.5 \
-          --cid=111 --name=img --width=640 --height=480 --file="/mnt/$rec")
+          --cid=111 --name=img --width=640 --height=480 --file="/recordings/$base")
 
         success=0
         for i in {1..10}; do
           if [ -e /tmp/img ]; then success=1; break; fi
-          echo "Waiting for decoder to start..."
+          echo "Waiting for decoder to start... ($i)"
           sleep 2
         done
 
         if [ "$success" -eq 0 ]; then
           echo "Decoder did not produce shared memory segment. Skipping $rec"
-          docker logs "$decoder_id" > "results/$(basename ${rec%.rec})-decoder.log" 2>&1
+          docker logs "$decoder_id" > "results/${base%.rec}-decoder.log" 2>&1
           docker stop "$decoder_id" || true
           continue
         fi
 
         docker run --rm --net=host --ipc=host -v /tmp:/tmp template-app \
           ./build/template-opencv --cid=111 --name=img --width=640 --height=480 \
-          > "results/$(basename ${rec%.rec}).csv"
+          > "results/${base%.rec}.csv"
 
         docker stop "$decoder_id" || true
         sleep 3
