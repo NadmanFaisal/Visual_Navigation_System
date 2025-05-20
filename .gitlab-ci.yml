@@ -97,7 +97,7 @@ performance-test:
         sleep 5
       done
     - echo "Plotting results..."
-    - python3 scripts/plot_comparison.py results/ > comparison.log
+    - python3 src/scripts/plot_comparison.py results/ > comparison.log
   artifacts:
     paths:
       - results/
