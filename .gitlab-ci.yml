@@ -59,9 +59,11 @@ performance-test:
   before_script:
     - echo "Installing dependencies..."
     - apk add --no-cache python3 py3-pip cmake g++ gcc libstdc++ opencv-dev curl
-    - pip3 install pandas matplotlib
+    - pip3 install --break-system-packages pandas matplotlib
     - docker info
+    - echo "Building template-opencv image..."
     - docker build -f Dockerfile -t template-opencv .
+    - echo "Building H264 decoder image..."
     - docker build https://github.com/chalmers-revere/opendlv-video-h264-decoder.git#v0.0.5 -f Dockerfile -t h264decoder:v0.0.5
   script:
     - mkdir -p results
