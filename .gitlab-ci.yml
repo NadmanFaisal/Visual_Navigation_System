@@ -58,7 +58,7 @@ performance-test:
   stage: test
   before_script:
     - echo "Installing dependencies..."
-    - apk add --no-cache python3 py3-pip cmake g++ gcc libstdc++ opencv-dev curl
+    - apk add --no-cache git python3 py3-pip cmake g++ gcc libstdc++ opencv-dev curl
     - pip3 install --break-system-packages pandas matplotlib
     - docker info
     - echo "Building template-opencv image..."
