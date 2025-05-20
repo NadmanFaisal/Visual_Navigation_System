@@ -74,17 +74,23 @@ performance-test:
       for rec in src/recordings/CID-140-recording-*.rec; do
         echo "Processing $rec..."
         
-        decoder_id=$(docker run -d --net=host --ipc=host -v /tmp:/tmp h264decoder:v0.0.5 \
-          --cid=111 --name=img --width=640 --height=480 --file="$rec")
+        rm -f /tmp/img
+        
+        decoder_id=$(docker run -d --net=host --ipc=host \
+          -v "$PWD":/mnt \
+          -v /tmp:/tmp \
+          h264decoder:v0.0.5 \
+          --cid=111 --name=img --width=640 --height=480 --file="/mnt/$rec")
 
         for i in {1..10}; do
           if [ -e /tmp/img ]; then break; fi
           echo "Waiting for decoder to start..."
-          sleep 5
+          sleep 2
         done
 
         if [ ! -e /tmp/img ]; then
           echo "Decoder did not produce shared memory segment. Skipping $rec"
+          docker logs "$decoder_id" > "results/$(basename ${rec%.rec})-decoder.log" 2>&1
           docker stop "$decoder_id" || true
           continue
         fi
@@ -94,7 +100,7 @@ performance-test:
           > "results/$(basename ${rec%.rec}).csv"
 
         docker stop "$decoder_id" || true
-        sleep 5
+        sleep 3
       done
     - echo "Plotting results..."
     - python3 src/scripts/plot_comparison.py results/ > comparison.log
