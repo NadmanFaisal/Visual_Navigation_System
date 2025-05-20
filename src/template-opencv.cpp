@@ -253,7 +253,7 @@ int32_t main(int32_t argc, char **argv) {
             std::cerr << "ERROR: Could not open CSV file for writing.\n";
             return 1;
         }
-        csvFile << "group_id,sample_timestamp,delta_heading,groundSteering_heading\n";  // Header row
+        csvFile << "group_id,sample_timestamp,estimated_steering,groundSteering_heading\n";  // Header row
 
         if (sharedMemory && sharedMemory->valid()) {
             std::clog << argv[0] << ": Attached to shared memory '" << sharedMemory->name()
