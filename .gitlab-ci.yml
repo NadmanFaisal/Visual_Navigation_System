@@ -68,12 +68,8 @@ performance-test:
     - docker build -f decoder-src/Dockerfile -t h264decoder:v0.0.5 decoder-src
     - echo "Building cluon-rec2csv from libcluon..."
     - git clone https://github.com/chrberger/libcluon.git
-    - cd libcluon
-    - mkdir build && cd build
-    - cmake .. -DCMAKE_BUILD_TYPE=Release
-    - make cluon-rec2csv
-    - cp tools/cluon-rec2csv /usr/local/bin/
-    - cd ../..
+    - g++ -std=c++17 -O2 -o cluon-rec2csv libcluon/tools/cluon-rec2csv.cpp
+    - mv cluon-rec2csv /usr/local/bin/
   script:
     - mkdir -p results
     - echo "Looping through recordings and converting to CSV..."
