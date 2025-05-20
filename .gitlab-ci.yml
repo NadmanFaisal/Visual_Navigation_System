@@ -64,7 +64,8 @@ performance-test:
     - echo "Building template-opencv image..."
     - docker build -f Dockerfile -t template-opencv .
     - echo "Building H264 decoder image..."
-    - docker build https://github.com/chalmers-revere/opendlv-video-h264-decoder.git#v0.0.5 -f Dockerfile -t h264decoder:v0.0.5
+    - git clone --branch v0.0.5 https://github.com/chalmers-revere/opendlv-video-h264-decoder.git decoder-src
+    - docker build -f decoder-src/Dockerfile -t h264decoder:v0.0.5 decoder-src
   script:
     - mkdir -p results
     - echo "Looping through recordings and outputting results..."
