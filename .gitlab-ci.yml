@@ -68,6 +68,7 @@ performance-test:
     - docker build -f decoder-src/Dockerfile -t h264decoder:v0.0.5 decoder-src
   script:
     - mkdir -p results
+    - docker build -t template-app .
     - echo "Looping through recordings and outputting results..."
     - for rec in src/recordings/CID-140-recording-*.rec; do
         echo "Processing $rec...";
