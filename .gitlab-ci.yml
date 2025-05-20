@@ -58,7 +58,7 @@ performance-test:
   stage: test
   before_script:
     - echo "Installing dependencies..."
-    - apk add --no-cache git python3 py3-pip cmake g++ gcc libstdc++ opencv-dev curl
+    - apk add --no-cache git python3 py3-pip cmake g++ gcc libstdc++ opencv-dev curl make
     - pip3 install --break-system-packages pandas matplotlib
     - docker info
     - echo "Building template-opencv image..."
@@ -68,8 +68,12 @@ performance-test:
     - docker build -f decoder-src/Dockerfile -t h264decoder:v0.0.5 decoder-src
     - echo "Building cluon-rec2csv from libcluon..."
     - git clone https://github.com/chrberger/libcluon.git
-    - g++ -std=c++17 -O2 -o cluon-rec2csv libcluon/tools/cluon-rec2csv.cpp
-    - mv cluon-rec2csv /usr/local/bin/
+    - cd libcluon/tools
+    - mkdir build && cd build
+    - cmake .. -DCMAKE_BUILD_TYPE=Release
+    - make cluon-rec2csv
+    - cp cluon-rec2csv /usr/local/bin/
+    - cd ../../../
   script:
     - mkdir -p results
     - echo "Looping through recordings and converting to CSV..."
