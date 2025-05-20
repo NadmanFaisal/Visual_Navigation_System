@@ -66,6 +66,14 @@ performance-test:
     - echo "Building H264 decoder image..."
     - git clone --branch v0.0.5 https://github.com/chalmers-revere/opendlv-video-h264-decoder.git decoder-src
     - docker build -f decoder-src/Dockerfile -t h264decoder:v0.0.5 decoder-src
+    - echo "Building cluon-rec2csv from libcluon..."
+    - git clone https://github.com/chrberger/libcluon.git
+    - cd libcluon
+    - mkdir build && cd build
+    - cmake .. -DCMAKE_BUILD_TYPE=Release
+    - make cluon-rec2csv
+    - cp tools/cluon-rec2csv /usr/local/bin/
+    - cd ../..
   script:
     - mkdir -p results
     - echo "Looping through recordings and converting to CSV..."
@@ -73,13 +81,15 @@ performance-test:
       for rec in src/recordings/CID-140-recording-*.rec; do
         base=$(basename "$rec" .rec)
         echo "Extracting messages from $rec..."
-        
-        docker run --rm -v "$(pwd):/data" chrberger/cluon-tools \
-          cluon-rec2csv --file=/data/$rec --message=opendlv-proxy-GroundSteeringRequest \
-          > results/${base}.csv
+        cluon-rec2csv --rec="$rec" --odvd="src/opendlv-standard-message-set-v0.9.6.odvd"
+        if [ -f opendlv-proxy-GroundSteeringRequest-0.csv ]; then
+          mv opendlv-proxy-GroundSteeringRequest-0.csv "results/${base}-ground.csv"
+        else
+          echo "GroundSteeringRequest not found in $rec, skipping."
+        fi
       done
     - echo "Plotting results using pandas..."
-    - python3 scripts/plot_comparison.py results/
+    - python3 scripts/plot_comparison.py results/ > comparison.log
   artifacts:
     paths:
       - results/
