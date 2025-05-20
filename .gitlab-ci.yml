@@ -54,6 +54,8 @@ performance-test:
   tags:
     - docker-build
   stage: test
+  rules:
+    - when: on_success
   before_script:
     - echo "Installing dependencies..."
     - apt-get update && apt-get install -y cmake g++ libopencv-dev
