@@ -68,53 +68,18 @@ performance-test:
     - docker build -f decoder-src/Dockerfile -t h264decoder:v0.0.5 decoder-src
   script:
     - mkdir -p results
-    - docker build -t template-app .
-    - echo "Looping through recordings and outputting results..."
+    - echo "Looping through recordings and converting to CSV..."
     - |
       for rec in src/recordings/CID-140-recording-*.rec; do
-        echo "Processing $rec..."
+        base=$(basename "$rec" .rec)
+        echo "Extracting messages from $rec..."
         
-        rm -f /tmp/img
-        base=$(basename "$rec")
-
-        if [ ! -s "$rec" ]; then
-          echo "Skipping $rec: File missing or empty."
-          continue
-        fi
-
-        docker run --rm -d --net=host --ipc=host \
-          -v "$(pwd)/src/recordings:/recordings" \
-          chrberger/cluon-tools \
-          cluon-ud4-session-replayer --cid=111 --session="/recordings/$base"
-
-        decoder_id=$(docker run -d --net=host --ipc=host \
-          -v /tmp:/tmp \
-          h264decoder:v0.0.5 \
-          --cid=111 --name=img --width=640 --height=480)
-
-        success=0
-        for i in {1..10}; do
-          if [ -e /tmp/img ]; then success=1; break; fi
-          echo "Waiting for decoder to write to /tmp/img... ($i)"
-          sleep 2
-        done
-
-        if [ "$success" -eq 0 ]; then
-          echo "Decoder did not produce shared memory segment. Skipping $rec"
-          docker logs "$decoder_id" > "results/${base%.rec}-decoder.log" 2>&1 || true
-          docker stop "$decoder_id" || true
-          continue
-        fi
-
-        docker run --rm --net=host --ipc=host -v /tmp:/tmp template-app \
-          ./build/template-opencv --cid=111 --name=img --width=640 --height=480 \
-          > "results/${base%.rec}.csv"
-
-        docker stop "$decoder_id" || true
-        sleep 3
+        docker run --rm -v "$(pwd):/data" chrberger/cluon-tools \
+          cluon-rec2csv --file=/data/$rec --message=opendlv-proxy-GroundSteeringRequest \
+          > results/${base}.csv
       done
-    - echo "Plotting results..."
-    - python3 src/scripts/plot_comparison.py results/ > comparison.log
+    - echo "Plotting results using pandas..."
+    - python3 scripts/plot_comparison.py results/
   artifacts:
     paths:
       - results/
