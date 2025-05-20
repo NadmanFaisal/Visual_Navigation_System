@@ -82,16 +82,20 @@ performance-test:
           continue
         fi
 
-        docker run --rm --net=host --ipc=host \
+        docker run --rm -d --net=host --ipc=host \
           -v "$(pwd)/src/recordings:/recordings" \
+          chrberger/cluon-tools \
+          cluon-ud4-session-replayer --cid=111 --session="/recordings/$base"
+
+        decoder_id=$(docker run -d --net=host --ipc=host \
           -v /tmp:/tmp \
           h264decoder:v0.0.5 \
-          --cid=111 --name=img --width=640 --height=480 --file="/recordings/$base" --verbose
+          --cid=111 --name=img --width=640 --height=480)
 
         success=0
         for i in {1..10}; do
           if [ -e /tmp/img ]; then success=1; break; fi
-          echo "Waiting for decoder to start... ($i)"
+          echo "Waiting for decoder to write to /tmp/img... ($i)"
           sleep 2
         done
 
