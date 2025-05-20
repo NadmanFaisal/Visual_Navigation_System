@@ -82,13 +82,14 @@ performance-test:
           h264decoder:v0.0.5 \
           --cid=111 --name=img --width=640 --height=480 --file="/mnt/$rec")
 
+        success=0
         for i in {1..10}; do
-          if [ -e /tmp/img ]; then break; fi
+          if [ -e /tmp/img ]; then success=1; break; fi
           echo "Waiting for decoder to start..."
           sleep 2
         done
 
-        if [ ! -e /tmp/img ]; then
+        if [ "$success" -eq 0 ]; then
           echo "Decoder did not produce shared memory segment. Skipping $rec"
           docker logs "$decoder_id" > "results/$(basename ${rec%.rec})-decoder.log" 2>&1
           docker stop "$decoder_id" || true
