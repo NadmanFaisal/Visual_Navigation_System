@@ -104,7 +104,13 @@ process-video:
     - apk add --no-cache bash
 
   script:
+    - echo "Building h264decoder:v0.0.5 from GitHub..."
+    - docker build https://github.com/chalmers-revere/opendlv-video-h264-decoder.git#v0.0.5 \
+        -f Dockerfile \
+        -t h264decoder:v0.0.5
+
     - docker network create --attachable processingnet || true
+
     - |
       docker run -d \
         --name decoder \
@@ -113,8 +119,10 @@ process-video:
         -v "${CI_PROJECT_DIR}/process_results":/opt/output \
         h264decoder:v0.0.5 \
         --cid=253 --name=img
+
     - echo "Waiting for decoder to spin up…"
     - sleep 10
+
     - |
       docker run --rm \
         --network processingnet \
@@ -122,8 +130,10 @@ process-video:
         registry.git.chalmers.se/courses/dit638/students/2025-group-07:v0.1.4 \
         --cid=253 --name=img --width=640 --height=480 --verbose \
         > /opt/output/output.csv
+
     - echo "Files in process_results:"
     - ls process_results
+
     - apk add --no-cache python3 py3-pip
     - pip3 install --break-system-packages pandas matplotlib
     - python3 src/scripts/plot_comparison.py process_results
@@ -132,6 +142,7 @@ process-video:
     paths:
       - process_results/
     expire_in: 1 week
+
 
 
 # coverage:
