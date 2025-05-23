@@ -65,6 +65,7 @@ selenium-play-video:
         -p 8081:8081 \
         chrberger/opendlv-vehicle-view:v0.0.64
     - sleep 10
+    - docker ps -a
     - python3 src/scripts/extract_gui_data.py
     - python3 src/scripts/plot_comparison.py results/
   artifacts:
