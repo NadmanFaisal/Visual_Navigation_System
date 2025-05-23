@@ -14,7 +14,7 @@ driver = webdriver.Chrome(options=options)
 driver.set_window_size(1280, 720)
 
 # Step 1: Directly open the recordings page
-driver.get("http://vehicleview:8081/recordings")
+driver.get("http://vehicleview:8081/src/recordings")
 time.sleep(3)  # Let the page fully load
 
 # Step 2: Click the first available play button
