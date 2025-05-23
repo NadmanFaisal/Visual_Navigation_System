@@ -105,8 +105,10 @@ process-video:
 
   script:
     - echo "Cloning H.264 decoder v0.0.5..."
-    - git clone --depth 1 --branch v0.0.5 \
-        https://github.com/chalmers-revere/opendlv-video-h264-decoder.git decoder-src
+    - |
+      git clone --depth 1 --branch v0.0.5 \
+        https://github.com/chalmers-revere/opendlv-video-h264-decoder.git \
+        decoder-src
 
     - echo "Building h264decoder:v0.0.5 from local source..."
     - |
