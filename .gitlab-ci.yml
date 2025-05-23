@@ -91,7 +91,7 @@ selenium-play-video:
 
 process-video:
   image: docker:24.0.7-cli
-  stage: process-video
+  stage: test
   tags:
     - docker-build
   services:
