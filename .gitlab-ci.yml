@@ -136,15 +136,15 @@ performance-test:
     expire_in: 1 week
 
 
-coverage:
-  image: ubuntu:16.04
-  tags:
-    - docker-build
-  stage: build
-  before_script:
-    # - apt-get -qq update && apt-get -qq install -y make autoconf gcc g++ gcovr ggcov lcov
-  script:
-    - echo "Building and testing..."
+# coverage:
+#   image: ubuntu:16.04
+#   tags:
+#     - docker-build
+#   stage: build
+#   before_script:
+#     # - apt-get -qq update && apt-get -qq install -y make autoconf gcc g++ gcovr ggcov lcov
+#   script:
+#     - echo "Building and testing..."
     # - ls 
     # - cd src
     # - ls
