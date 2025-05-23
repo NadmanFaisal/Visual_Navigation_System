@@ -30,9 +30,9 @@ stages:
   - deploy
 
 # Display information before we start the build.
-before_script:
-  - docker info
-  - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+# before_script:
+#   - docker info
+#   - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
 
 # This section describes what shall be done to build and test the project.
 build-and-test:
@@ -65,6 +65,13 @@ performance-test:
     - echo "Building H264 decoder image..."
     - git clone --branch v0.0.5 https://github.com/chalmers-revere/opendlv-video-h264-decoder.git decoder-src
     - docker build -f decoder-src/Dockerfile -t h264decoder:v0.0.5 decoder-src
+    - echo "Building cluon-replay from libcluon..."
+    - git clone https://github.com/chrberger/libcluon.git
+    - cd libcluon && mkdir build && cd build
+    - cmake ..
+    - make cluon-replay
+    - cp cluon-replay /usr/local/bin/
+    - cd ../..
   script:
     - mkdir -p results
     - docker build -t template-app .
@@ -72,7 +79,7 @@ performance-test:
     - |
       for rec in src/recordings/CID-140-recording-*.rec; do
         echo "Processing $rec..."
-        
+
         rm -f /tmp/img
         base=$(basename "$rec")
 
@@ -81,34 +88,18 @@ performance-test:
           continue
         fi
 
-        # Ensure no leftover container from previous loop
-        docker rm -f vehicle-view || true
+        # Start cluon-replay in background
+        cluon-replay --cid=111 --file="$rec" &
+        replay_pid=$!
 
-        # Start the vehicle view container
-        docker run -d --name=vehicle-view \
-          --net=host \
-          -v "$(pwd)/src/recordings:/opt/vehicle-view/recordings" \
-          -v /var/run/docker.sock:/var/run/docker.sock \
-          -p 8081:8081 \
-          chalmersrevere/opendlv-vehicle-view-multi:v0.0.60
-
-        # Wait for the vehicle view to start
-
-        for i in {1..10}; do
-          if curl -s --head --request GET http://localhost:8081/ | grep "200 OK" > /dev/null; then
-            echo "Vehicle view is up and running."
-            break
-          fi
-          echo "Waiting for vehicle view to start... ($i)"
-          sleep 2
-        done
-
+        # Start decoder
         decoder_id=$(docker run -d --net=host --ipc=host \
           -v "$(pwd)/src/recordings:/recordings" \
           -v /tmp:/tmp \
           h264decoder:v0.0.5 \
           --cid=111 --name=img --width=640 --height=480 --file="/recordings/$base")
 
+        # Wait for shared memory segment
         success=0
         for i in {1..10}; do
           if [ -e /tmp/img ]; then success=1; break; fi
@@ -120,15 +111,18 @@ performance-test:
           echo "Decoder did not produce shared memory segment. Skipping $rec"
           docker logs "$decoder_id" > "results/${base%.rec}-decoder.log" 2>&1
           docker stop "$decoder_id" || true
+          kill $replay_pid || true
           continue
         fi
 
+        # Run template-opencv
         docker run --rm --net=host --ipc=host -v /tmp:/tmp template-app \
           ./build/template-opencv --cid=111 --name=img --width=640 --height=480 \
           > "results/${base%.rec}.csv"
 
+        # Cleanup
         docker stop "$decoder_id" || true
-        docker stop vehicle-view || true
+        kill $replay_pid || true
         sleep 3
       done
     - echo "Plotting results..."
@@ -138,7 +132,6 @@ performance-test:
       - results/
       - comparison.log
     expire_in: 1 week
-
 
 # coverage:
 #   image: ubuntu:16.04
