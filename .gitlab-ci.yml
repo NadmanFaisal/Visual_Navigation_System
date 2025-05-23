@@ -102,7 +102,7 @@ process-video:
   before_script:
     - mkdir -p process_results
     - apk add --no-cache bash git
-
+    - echo "$CI_REGISTRY_PASSWORD" | docker login registry.git.chalmers.se -u "$CI_REGISTRY_USER" --password-stdin
   script:
     - echo "Cloning H.264 decoder v0.0.5..."
     - |
