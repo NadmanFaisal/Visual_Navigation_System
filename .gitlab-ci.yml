@@ -64,21 +64,22 @@ selenium-play-video:
     - pip3 install --break-system-packages selenium pandas matplotlib
   script:
     - docker network create --attachable testnet || true
-    - docker run \
-        -d \
+    - |
+      docker run -d \
         --name vehicleview \
         --network testnet \
-        -v $CI_PROJECT_DIR/src/recordings:/opt/vehicle-view/recordings \
+        -v "${CI_PROJECT_DIR}/src/recordings:/opt/vehicle-view/recordings" \
         -p 8081:8081 \
         chrberger/opendlv-vehicle-view:v0.0.64
     - sleep 10
-    - docker run --rm --network testnet \
-        -v $CI_PROJECT_DIR:/opt/project \
-        docker:24.0.7-cli sh -c "
-          apk add --no-cache python3 py3-pip chromium chromium-chromedriver &&
-          pip3 install --break-system-packages selenium pandas matplotlib &&
-          python3 /opt/project/src/scripts/extract_gui_data.py &&
-          python3 /opt/project/src/scripts/plot_comparison.py /opt/project/results
+    - |
+      docker run --rm --network testnet \
+        -v "${CI_PROJECT_DIR}:/opt/project" \
+        docker:24.0.7-cli sh -c "\
+          apk add --no-cache python3 py3-pip chromium chromium-chromedriver && \
+          pip3 install --break-system-packages selenium pandas matplotlib && \
+          python3 /opt/project/src/scripts/extract_gui_data.py && \
+          python3 /opt/project/src/scripts/plot_comparison.py /opt/project/results\
         "
   artifacts:
     paths:
