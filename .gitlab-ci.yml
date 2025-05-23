@@ -63,6 +63,7 @@ selenium-play-video:
     - apk add --no-cache python3 py3-pip chromium chromium-chromedriver curl
     - pip3 install --break-system-packages selenium pandas matplotlib
   script:
+    - mkdir -p results
     - docker network create --attachable testnet || true
     - |
       docker run -d \
