@@ -68,10 +68,11 @@ performance-test:
     - echo "Building cluon-replay from libcluon..."
     - git clone https://github.com/chrberger/libcluon.git
     - cd libcluon && mkdir build && cd build
-    - cmake ..
+    - cmake ../libcluon
     - make cluon-replay
     - cp cluon-replay /usr/local/bin/
     - cd ../..
+    
   script:
     - mkdir -p results
     - docker build -t template-app .
