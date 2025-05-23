@@ -100,30 +100,40 @@ process-video:
     DOCKER_HOST: tcp://docker:2375
     DOCKER_TLS_CERTDIR: ""
   before_script:
+    # prepare your results folder
     - mkdir -p process_results
     - apk add --no-cache bash
 
   script:
-    - docker network create --attachable processingnet || true
+    - echo "Starting H.264 decoder..."
     - |
       docker run -d \
         --name decoder \
-        --network processingnet \
+        --net host \
+        --ipc host \
         -v "${CI_PROJECT_DIR}/src/recordings":/opt/vehicle-view/recordings \
-        -v "${CI_PROJECT_DIR}/process_results":/opt/output \
-        $CI_REGISTRY_IMAGE/h264decoder:v0.0.5 \
-        --cid=253 --name=img
+        -v /tmp:/tmp \
+        h264decoder:v0.0.5 \
+        --cid=253 --name=img --verbose
+
     - echo "Waiting for decoder to spin up…"
     - sleep 10
+
+    - echo "Running OpenCV template to process steering..."
     - |
       docker run --rm \
-        --network processingnet \
-        -v "${CI_PROJECT_DIR}/process_results":/opt/output \
-        $CI_REGISTRY_IMAGE/my-opencv-example:latest \
+        --name processor \
+        --net host \
+        --ipc host \
+        -v /tmp:/tmp \
+        registry.git.chalmers.se/courses/dit638/students/2025-group-07:v0.1.4 \
         --cid=253 --name=img --width=640 --height=480 --verbose \
-        > /opt/output/output.csv
+        > process_results/output.csv
+
     - echo "Files in process_results:"
     - ls process_results
+
+    - echo "Generating steering plots..."
     - apk add --no-cache python3 py3-pip
     - pip3 install --break-system-packages pandas matplotlib
     - python3 src/scripts/plot_comparison.py process_results
