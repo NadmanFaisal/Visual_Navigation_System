@@ -101,7 +101,7 @@ process-video:
     DOCKER_TLS_CERTDIR: ""
   before_script:
     - mkdir -p process_results
-    - apk add --no-cache bash
+    - apk add --no-cache bash git
 
   script:
     - echo "Building h264decoder:v0.0.5 from GitHub..."
