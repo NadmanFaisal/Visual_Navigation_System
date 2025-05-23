@@ -59,8 +59,9 @@ selenium-play-video:
   services:
     - name: docker:24.0.7-dind
   before_script:
-    - apt-get update && apt-get install -y chromium chromium-driver curl
-    - pip install selenium pandas matplotlib
+    - apk add --no-cache python3 py3-pip chromium chromium-chromedriver curl
+    - pip3 install selenium pandas matplotlib
+
   script:
     - docker run -d --name=vehicle-view \
         -v $CI_PROJECT_DIR/src/recordings:/opt/vehicle-view/recordings \
