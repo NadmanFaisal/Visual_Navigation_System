@@ -82,6 +82,21 @@ performance-test:
           continue
         fi
 
+        docker run --rm --init --net=host --name=opendlv-vehicle-view -v \
+          ~/recordings:/opt/vehicle-view/recordings -v /var/run/docker.sock:/var/run/docker.sock \
+          -p 8081:8081 chalmersrevere/opendlv-vehicle-view-multi:v0.0.60
+
+        # Wait for the vehicle view to start
+
+        for i in {1..10}; do
+          if curl -s --head --request GET http://localhost:8081/ | grep "200 OK" > /dev/null; then
+            echo "Vehicle view is up and running."
+            break
+          fi
+          echo "Waiting for vehicle view to start... ($i)"
+          sleep 2
+        done
+
         decoder_id=$(docker run -d --net=host --ipc=host \
           -v "$(pwd)/src/recordings:/recordings" \
           -v /tmp:/tmp \
