@@ -61,6 +61,7 @@ selenium-play-video:
     - apk add --no-cache python3 py3-pip chromium chromium-chromedriver curl
     - pip3 install --break-system-packages selenium pandas matplotlib  
   script:
+    - mkdir -p results
     - sleep 10
     - docker ps -a
     - python3 src/scripts/extract_gui_data.py
@@ -71,6 +72,7 @@ selenium-play-video:
       - video_frame.png
       - gui_params.json
     expire_in: 7 days
+  privileged: true
 
 # coverage:
 #   image: ubuntu:16.04
