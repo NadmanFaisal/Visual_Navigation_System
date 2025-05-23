@@ -91,7 +91,7 @@ selenium-play-video:
 
 process-video:
   image: docker:24.0.7-cli
-  stage: test
+  stage: process-video
   tags:
     - docker-build
   services:
@@ -104,34 +104,26 @@ process-video:
     - apk add --no-cache bash
 
   script:
-    - echo "Starting H.264 decoder (will auto-pull if needed)…"
+    - docker network create --attachable processingnet || true
     - |
       docker run -d \
         --name decoder \
-        --net host \
-        --ipc host \
+        --network processingnet \
         -v "${CI_PROJECT_DIR}/src/recordings":/opt/vehicle-view/recordings \
-        -v /tmp:/tmp \
+        -v "${CI_PROJECT_DIR}/process_results":/opt/output \
         h264decoder:v0.0.5 \
-        --cid=253 --name=img --verbose
-
+        --cid=253 --name=img
     - echo "Waiting for decoder to spin up…"
     - sleep 10
-
-    - echo "Running OpenCV template to process steering…"
     - |
       docker run --rm \
-        --net host \
-        --ipc host \
-        -v /tmp:/tmp \
+        --network processingnet \
+        -v "${CI_PROJECT_DIR}/process_results":/opt/output \
         registry.git.chalmers.se/courses/dit638/students/2025-group-07:v0.1.4 \
         --cid=253 --name=img --width=640 --height=480 --verbose \
-        > process_results/output.csv
-
+        > /opt/output/output.csv
     - echo "Files in process_results:"
     - ls process_results
-
-    - echo "Generating steering plots…"
     - apk add --no-cache python3 py3-pip
     - pip3 install --break-system-packages pandas matplotlib
     - python3 src/scripts/plot_comparison.py process_results
@@ -140,7 +132,6 @@ process-video:
     paths:
       - process_results/
     expire_in: 1 week
-
 
 
 # coverage:
