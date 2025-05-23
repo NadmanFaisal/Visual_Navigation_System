@@ -100,12 +100,11 @@ process-video:
     DOCKER_HOST: tcp://docker:2375
     DOCKER_TLS_CERTDIR: ""
   before_script:
-    # prepare your results folder
     - mkdir -p process_results
     - apk add --no-cache bash
 
   script:
-    - echo "Starting H.264 decoder..."
+    - echo "Starting H.264 decoder (will auto-pull if needed)…"
     - |
       docker run -d \
         --name decoder \
@@ -119,10 +118,9 @@ process-video:
     - echo "Waiting for decoder to spin up…"
     - sleep 10
 
-    - echo "Running OpenCV template to process steering..."
+    - echo "Running OpenCV template to process steering…"
     - |
       docker run --rm \
-        --name processor \
         --net host \
         --ipc host \
         -v /tmp:/tmp \
@@ -133,7 +131,7 @@ process-video:
     - echo "Files in process_results:"
     - ls process_results
 
-    - echo "Generating steering plots..."
+    - echo "Generating steering plots…"
     - apk add --no-cache python3 py3-pip
     - pip3 install --break-system-packages pandas matplotlib
     - python3 src/scripts/plot_comparison.py process_results
@@ -142,6 +140,7 @@ process-video:
     paths:
       - process_results/
     expire_in: 1 week
+
 
 
 # coverage:
