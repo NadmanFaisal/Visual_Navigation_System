@@ -105,9 +105,11 @@ process-video:
 
   script:
     - echo "Building h264decoder:v0.0.5 from GitHub..."
-    - docker build https://github.com/chalmers-revere/opendlv-video-h264-decoder.git#v0.0.5 \
+    - |
+      docker buildx build --load \
         -f Dockerfile \
-        -t h264decoder:v0.0.5
+        -t h264decoder:v0.0.5 \
+        https://github.com/chalmers-revere/opendlv-video-h264-decoder.git#v0.0.5
 
     - docker network create --attachable processingnet || true
 
