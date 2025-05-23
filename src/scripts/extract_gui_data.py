@@ -4,7 +4,6 @@ from selenium.webdriver.common.by import By
 import time
 import json
 
-# Setup headless Chrome
 options = Options()
 options.add_argument("--headless")
 options.add_argument("--no-sandbox")
@@ -13,20 +12,19 @@ options.add_argument("--disable-dev-shm-usage")
 driver = webdriver.Chrome(options=options)
 driver.set_window_size(1280, 720)
 
-# Step 1: Directly open the recordings page
-driver.get("http://vehicleview:8081/src/recordings")
-time.sleep(3)  # Let the page fully load
+driver.get("http://vehicleview:8081/recordings")
 
-# Step 2: Click the first available play button
-try:
+for attempt in range(10):
     play_buttons = driver.find_elements(By.ID, "playFile")
     if play_buttons:
         play_buttons[0].click()
         print("Clicked first play button.")
-        time.sleep(5)  # Let the video start playing
+        time.sleep(5)
+        break
     else:
-        print("No video play buttons found.")
-except Exception as e:
-    print(f"Error finding or clicking play button: {e}")
+        print(f"[{attempt+1}/10] No play buttons yet, retrying...")
+        time.sleep(2)
+else:
+    print("No video play buttons found after retries.")
 
 driver.quit()
