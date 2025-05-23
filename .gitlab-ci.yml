@@ -49,10 +49,13 @@ build-and-test:
     # - docker build -f Dockerfile .
 
 selenium-play-video:
-  image: python:3.11-slim
+  image: docker:24.0.7-cli
   stage: test
   tags:
     - docker-build
+  before_script:
+  - apk add --no-cache python3 py3-pip chromium chromium-chromedriver
+  - pip3 install selenium pandas matplotlib
   services:
     - name: docker:24.0.7-dind
   before_script:
