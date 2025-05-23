@@ -60,7 +60,7 @@ selenium-play-video:
     - name: docker:24.0.7-dind
   before_script:
     - apk add --no-cache python3 py3-pip chromium chromium-chromedriver curl
-    - pip3 install selenium pandas matplotlib
+    - pip3 install --break-system-packages selenium pandas matplotlib
 
   script:
     - docker run -d --name=vehicle-view \
