@@ -72,7 +72,6 @@ selenium-play-video:
       - video_frame.png
       - gui_params.json
     expire_in: 7 days
-  privileged: true
 
 # coverage:
 #   image: ubuntu:16.04
