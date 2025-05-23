@@ -28,6 +28,8 @@ stages:
   - build
   - test
   - deploy
+  - inference
+  - plot
 
 # Display information before we start the build.
 before_script:
@@ -48,92 +50,150 @@ build-and-test:
     # - docker buildx version
     # - docker build -f Dockerfile .
 
-performance-test:
-  image: docker:24.0.7
-  services:
-    - name: docker:24.0.7-dind
-  tags:
-    - docker-build
-  stage: test
-  before_script:
-    - echo "Installing dependencies..."
-    - apk add --no-cache git python3 py3-pip cmake g++ gcc libstdc++ opencv-dev curl
-    - pip3 install --break-system-packages pandas matplotlib
-    - docker info
-    - echo "Building template-opencv image..."
-    - docker build -f Dockerfile -t template-opencv .
-    - echo "Building H264 decoder image..."
-    - git clone --branch v0.0.5 https://github.com/chalmers-revere/opendlv-video-h264-decoder.git decoder-src
-    - docker build -f decoder-src/Dockerfile -t h264decoder:v0.0.5 decoder-src
+# Job 1: Run OpenDLV containers to produce steering CSVs
+inference:
+  stage: inference
   script:
-    - mkdir -p results
-    - docker build -t template-app .
-    - echo "Looping through recordings and outputting results..."
+    - docker run -d --rm --init --net=host --ipc=host \
+        --name=vehicle_view \
+        -v "$CI_PROJECT_DIR:/opt/vehicle-view/recordings" \
+        -v /var/run/docker.sock:/var/run/docker.sock \
+        chrberger/opendlv-vehicle-view:v0.0.64
+    - echo "Started vehicle-view container."
+    - sleep 5   # wait for vehicle-view to initialize
+    - docker run -d --rm --net=host --ipc=host \
+        --name=h264_decoder \
+        -e DISPLAY=:0 -v /tmp:/tmp \
+        ghcr.io/chalmers-revere/opendlv-video-h264-decoder:v0.0.5 \
+        --cid=253 --name=img
+    - echo "Started h264-decoder container."
+    - sleep 2
     - |
-      for rec in src/recordings/CID-140-recording-*.rec; do
-        echo "Processing $rec..."
-        
-        rm -f /tmp/img
-        base=$(basename "$rec")
-
-        if [ ! -s "$rec" ]; then
-          echo "Skipping $rec: File missing or empty."
-          continue
+      mkdir -p data
+      for recfile in "$CI_PROJECT_DIR"/*.rec; do 
+        name=$(basename "$recfile" .rec)
+        echo "Replaying $name.rec and generating steering predictions..."
+        # Backup previous CSV if exists
+        if [ -f "data/$name.csv" ]; then 
+          cp "data/$name.csv" "data/${name}_prev.csv"
         fi
-
-        docker run -d --name=vehicle-view \
-          --net=host \
-          -v "$(pwd)/src/recordings:/opt/vehicle-view/recordings" \
-          -v /var/run/docker.sock:/var/run/docker.sock \
-          -p 8081:8081 \
-          chalmersrevere/opendlv-vehicle-view-multi:v0.0.60
-
-        # Wait for the vehicle view to start
-
-        for i in {1..10}; do
-          if curl -s --head --request GET http://localhost:8081/ | grep "200 OK" > /dev/null; then
-            echo "Vehicle view is up and running."
-            break
-          fi
-          echo "Waiting for vehicle view to start... ($i)"
-          sleep 2
-        done
-
-        decoder_id=$(docker run -d --net=host --ipc=host \
-          -v "$(pwd)/src/recordings:/recordings" \
-          -v /tmp:/tmp \
-          h264decoder:v0.0.5 \
-          --cid=111 --name=img --width=640 --height=480 --file="/recordings/$base")
-
-        success=0
-        for i in {1..10}; do
-          if [ -e /tmp/img ]; then success=1; break; fi
-          echo "Waiting for decoder to start... ($i)"
-          sleep 2
-        done
-
-        if [ "$success" -eq 0 ]; then
-          echo "Decoder did not produce shared memory segment. Skipping $rec"
-          docker logs "$decoder_id" > "results/${base%.rec}-decoder.log" 2>&1
-          docker stop "$decoder_id" || true
-          continue
-        fi
-
-        docker run --rm --net=host --ipc=host -v /tmp:/tmp template-app \
-          ./build/template-opencv --cid=111 --name=img --width=640 --height=480 \
-          > "results/${base%.rec}.csv"
-
-        docker stop "$decoder_id" || true
-        docker stop vehicle-view || true
-        sleep 3
+        # Run the steering estimation (this will block until the .rec is fully processed)
+        docker run --rm --net=host --ipc=host -e DISPLAY=:0 -v /tmp:/tmp \
+          my-opencv-example:latest --cid=253 --name=img --width=640 --height=480
+        # Copy out the new output CSV
+        cp /tmp/output.csv "data/$name.csv"
+        echo "Output saved to data/$name.csv"
       done
-    - echo "Plotting results..."
-    - python3 src/scripts/plot_comparison.py results/ > comparison.log
+    - docker stop vehicle_view || true
+    - docker stop h264_decoder || true
+  # Keep CSVs for the next stage and cache for next pipeline
   artifacts:
     paths:
-      - results/
-      - comparison.log
+      - data/*.csv
+
+# Job 2: Plot the charts using Python+Matplotlib
+plot:
+  stage: plot
+  image: python:3.10-slim
+  dependencies:
+    - inference
+  before_script:
+    - pip install -q pandas matplotlib
+  script:
+    - mkdir -p src/results
+    - python3 scripts/plot_charts.py
+  artifacts:
+    paths:
+      - src/results/*.png
     expire_in: 1 week
+
+
+#performance-test:
+  #image: docker:24.0.7
+  #services:
+  #  - name: docker:24.0.7-dind
+  #tags:
+  #  - docker-build
+  #stage: test
+  #before_script:
+  #  - echo "Installing dependencies..."
+  #  - apk add --no-cache git python3 py3-pip cmake g++ gcc libstdc++ opencv-dev curl
+  #  - pip3 install --break-system-packages pandas matplotlib
+  #  - docker info
+  #  - echo "Building template-opencv image..."
+  #  - docker build -f Dockerfile -t template-opencv .
+  #  - echo "Building H264 decoder image..."
+  #  - git clone --branch v0.0.5 https://github.com/chalmers-revere/opendlv-video-h264-decoder.git decoder-src
+  #  - docker build -f decoder-src/Dockerfile -t h264decoder:v0.0.5 decoder-src
+  #script:
+  #  - mkdir -p results
+  #  - docker build -t template-app .
+  #  - echo "Looping through recordings and outputting results..."
+  #  - |
+  #    for rec in src/recordings/CID-140-recording-*.rec; do
+  #      echo "Processing $rec..."
+  #      
+  #      rm -f /tmp/img
+  #      base=$(basename "$rec")
+#
+  #      if [ ! -s "$rec" ]; then
+  #        echo "Skipping $rec: File missing or empty."
+  #        continue
+  #      fi
+#
+  #      docker run -d --name=vehicle-view \
+  #        --net=host \
+  #        -v "$(pwd)/src/recordings:/opt/vehicle-view/recordings" \
+  #        -v /var/run/docker.sock:/var/run/docker.sock \
+  #        -p 8081:8081 \
+  #        chalmersrevere/opendlv-vehicle-view-multi:v0.0.60
+#
+  #      # Wait for the vehicle view to start
+#
+  #      for i in {1..10}; do
+  #        if curl -s --head --request GET http://localhost:8081/ | grep "200 OK" > /dev/null; then
+  #          echo "Vehicle view is up and running."
+  #          break
+  #        fi
+  #        echo "Waiting for vehicle view to start... ($i)"
+  #        sleep 2
+  #      done
+#
+  #      decoder_id=$(docker run -d --net=host --ipc=host \
+  #        -v "$(pwd)/src/recordings:/recordings" \
+  #        -v /tmp:/tmp \
+  #        h264decoder:v0.0.5 \
+  #        --cid=111 --name=img --width=640 --height=480 --file="/recordings/$base")
+#
+  #      success=0
+  #      for i in {1..10}; do
+  #        if [ -e /tmp/img ]; then success=1; break; fi
+  #        echo "Waiting for decoder to start... ($i)"
+  #        sleep 2
+  #      done
+#
+  #      if [ "$success" -eq 0 ]; then
+  #        echo "Decoder did not produce shared memory segment. Skipping $rec"
+  #        docker logs "$decoder_id" > "results/${base%.rec}-decoder.log" 2>&1
+  #        docker stop "$decoder_id" || true
+  #        continue
+  #      fi
+#
+  #      docker run --rm --net=host --ipc=host -v /tmp:/tmp template-app \
+  #        ./build/template-opencv --cid=111 --name=img --width=640 --height=480 \
+  #        > "results/${base%.rec}.csv"
+#
+  #      docker stop "$decoder_id" || true
+  #      docker stop vehicle-view || true
+  #      sleep 3
+  #    done
+  #  - echo "Plotting results..."
+  #  - python3 src/scripts/plot_comparison.py results/ > comparison.log
+  #artifacts:
+  #  paths:
+  #    - results/
+  #    - comparison.log
+  #  expire_in: 1 week
 
 
 # coverage:
