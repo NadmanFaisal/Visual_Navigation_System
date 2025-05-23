@@ -159,6 +159,7 @@ process-video:
 
 
 # coverage:
+##c
 #   image: ubuntu:16.04
 #   tags:
 #     - docker-build
