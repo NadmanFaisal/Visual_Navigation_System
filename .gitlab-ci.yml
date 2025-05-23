@@ -48,6 +48,32 @@ build-and-test:
     # - docker buildx version
     # - docker build -f Dockerfile .
 
+selenium-play-video:
+  image: python:3.11-slim
+  stage: test
+  tags:
+    - docker-build
+  services:
+    - name: docker:24.0.7-dind
+  before_script:
+    - apt-get update && apt-get install -y chromium chromium-driver curl
+    - pip install selenium pandas matplotlib
+  script:
+    - docker run -d --name=vehicle-view \
+        -v $CI_PROJECT_DIR/src/recordings:/opt/vehicle-view/recordings \
+        -p 8081:8081 \
+        chrberger/opendlv-vehicle-view:v0.0.64
+    - sleep 10
+    - python3 src/scripts/extract_gui_data.py
+    - python3 src/scripts/plot_comparison.py results/
+
+  artifacts:
+    paths:
+      - results/
+      - video_frame.png
+      - gui_params.json
+    expire_in: 7 days
+
 # coverage:
 #   image: ubuntu:16.04
 #   tags:
