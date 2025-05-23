@@ -64,7 +64,10 @@ selenium-play-video:
     - pip3 install --break-system-packages selenium pandas matplotlib
   script:
     - docker network create --attachable testnet || true
-    - docker run -d --name vehicleview --network testnet \
+    - docker run \
+        -d \
+        --name vehicleview \
+        --network testnet \
         -v $CI_PROJECT_DIR/src/recordings:/opt/vehicle-view/recordings \
         -p 8081:8081 \
         chrberger/opendlv-vehicle-view:v0.0.64
