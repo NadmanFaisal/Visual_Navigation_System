@@ -58,7 +58,7 @@ performance-test:
   stage: test
   before_script:
     - echo "Installing dependencies..."
-    - apk add --no-cache git python3 py3-pip cmake g++ gcc libstdc++ opencv-dev curl make
+    - apk add --no-cache git python3 py3-pip cmake g++ gcc libstdc++ opencv-dev curl
     - pip3 install --break-system-packages pandas matplotlib
     - docker info
     - echo "Building template-opencv image..."
@@ -66,35 +66,57 @@ performance-test:
     - echo "Building H264 decoder image..."
     - git clone --branch v0.0.5 https://github.com/chalmers-revere/opendlv-video-h264-decoder.git decoder-src
     - docker build -f decoder-src/Dockerfile -t h264decoder:v0.0.5 decoder-src
-    - echo "Building cluon-rec2csv from libcluon..."
-    - git clone https://github.com/chrberger/libcluon.git
-    - cd libcluon/tools
-    - mkdir build && cd build
-    - cmake .. -DCMAKE_BUILD_TYPE=Release
-    - make cluon-rec2csv
-    - cp cluon-rec2csv /usr/local/bin/
-    - cd ../../../
   script:
     - mkdir -p results
-    - echo "Looping through recordings and converting to CSV..."
+    - docker build -t template-app .
+    - echo "Looping through recordings and outputting results..."
     - |
       for rec in src/recordings/CID-140-recording-*.rec; do
-        base=$(basename "$rec" .rec)
-        echo "Extracting messages from $rec..."
-        cluon-rec2csv --rec="$rec" --odvd="src/opendlv-standard-message-set-v0.9.6.odvd"
-        if [ -f opendlv-proxy-GroundSteeringRequest-0.csv ]; then
-          mv opendlv-proxy-GroundSteeringRequest-0.csv "results/${base}-ground.csv"
-        else
-          echo "GroundSteeringRequest not found in $rec, skipping."
+        echo "Processing $rec..."
+        
+        rm -f /tmp/img
+        base=$(basename "$rec")
+
+        if [ ! -s "$rec" ]; then
+          echo "Skipping $rec: File missing or empty."
+          continue
         fi
+
+        decoder_id=$(docker run -d --net=host --ipc=host \
+          -v "$(pwd)/src/recordings:/recordings" \
+          -v /tmp:/tmp \
+          h264decoder:v0.0.5 \
+          --cid=111 --name=img --width=640 --height=480 --file="/recordings/$base")
+
+        success=0
+        for i in {1..10}; do
+          if [ -e /tmp/img ]; then success=1; break; fi
+          echo "Waiting for decoder to start... ($i)"
+          sleep 2
+        done
+
+        if [ "$success" -eq 0 ]; then
+          echo "Decoder did not produce shared memory segment. Skipping $rec"
+          docker logs "$decoder_id" > "results/${base%.rec}-decoder.log" 2>&1
+          docker stop "$decoder_id" || true
+          continue
+        fi
+
+        docker run --rm --net=host --ipc=host -v /tmp:/tmp template-app \
+          ./build/template-opencv --cid=111 --name=img --width=640 --height=480 \
+          > "results/${base%.rec}.csv"
+
+        docker stop "$decoder_id" || true
+        sleep 3
       done
-    - echo "Plotting results using pandas..."
-    - python3 scripts/plot_comparison.py results/ > comparison.log
+    - echo "Plotting results..."
+    - python3 src/scripts/plot_comparison.py results/ > comparison.log
   artifacts:
     paths:
       - results/
       - comparison.log
     expire_in: 1 week
+
 
 coverage:
   image: ubuntu:16.04
