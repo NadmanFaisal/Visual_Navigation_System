@@ -104,12 +104,16 @@ process-video:
     - apk add --no-cache bash git
 
   script:
-    - echo "Building h264decoder:v0.0.5 from GitHub..."
+    - echo "Cloning H.264 decoder v0.0.5..."
+    - git clone --depth 1 --branch v0.0.5 \
+        https://github.com/chalmers-revere/opendlv-video-h264-decoder.git decoder-src
+
+    - echo "Building h264decoder:v0.0.5 from local source..."
     - |
       docker buildx build --load \
-        -f Dockerfile \
+        -f decoder-src/Dockerfile \
         -t h264decoder:v0.0.5 \
-        https://github.com/chalmers-revere/opendlv-video-h264-decoder.git#v0.0.5
+        decoder-src
 
     - docker network create --attachable processingnet || true
 
@@ -120,7 +124,7 @@ process-video:
         -v "${CI_PROJECT_DIR}/src/recordings":/opt/vehicle-view/recordings \
         -v "${CI_PROJECT_DIR}/process_results":/opt/output \
         h264decoder:v0.0.5 \
-        --cid=253 --name=img
+        --cid=253 --name=img --verbose
 
     - echo "Waiting for decoder to spin up…"
     - sleep 10
@@ -144,6 +148,7 @@ process-video:
     paths:
       - process_results/
     expire_in: 1 week
+
 
 
 
