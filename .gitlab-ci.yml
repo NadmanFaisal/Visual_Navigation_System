@@ -81,6 +81,10 @@ performance-test:
           continue
         fi
 
+        # Ensure no leftover container from previous loop
+        docker rm -f vehicle-view || true
+
+        # Start the vehicle view container
         docker run -d --name=vehicle-view \
           --net=host \
           -v "$(pwd)/src/recordings:/opt/vehicle-view/recordings" \
