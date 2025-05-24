@@ -72,7 +72,7 @@ performance-test:
     - git clone https://github.com/chrberger/libcluon.git
     
     - echo "Patching cluon.hpp to fix missing <cstdint>..."
-    - sed -i '64i #include <cstdint>' libcluon/libcluon/include/cluon/cluon.hpp
+    - "sed -i.bak '/#include <string>/a \\#include <cstdint>' libcluon/libcluon/include/cluon/cluon.hpp"
 
     - echo "Removing -Werror=abi to prevent ABI mismatch build failure..."
     - sed -i 's/-Werror=abi//g' libcluon/libcluon/CMakeLists.txt
