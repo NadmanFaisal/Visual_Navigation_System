@@ -71,47 +71,43 @@ selenium-play-video:
       docker run -d \
         --name vehicleview \
         --network testnet \
-        -v "${CI_PROJECT_DIR}/src/recordings":/opt/vehicle-view/recordings \
+        -v "${CI_PROJECT_DIR}/src/recordings:/opt/vehicle-view/recordings" \
         -p 8081:8081 \
         chrberger/opendlv-vehicle-view:v0.0.64
     - sleep 10
-    - python3 src/scripts/extract_gui_data.py
-    - python3 src/scripts/plot_comparison.py results/
+
     - |
-      docker run --rm --network testnet \
+      docker run --rm \
+        --network testnet \
         -v "${CI_PROJECT_DIR}:/opt/project" \
         docker:24.0.7-cli sh -c "\
           apk add --no-cache python3 py3-pip chromium chromium-chromedriver && \
           pip3 install --break-system-packages selenium pandas matplotlib && \
           python3 /opt/project/src/scripts/extract_gui_data.py && \
-          python3 /opt/project/src/scripts/plot_comparison.py /opt/project/results\
-        "
+          python3 /opt/project/src/scripts/plot_comparison.py /opt/project/results\"
 
     - echo "Cloning H.264 decoder v0.0.5..."
     - |
       git clone --depth 1 --branch v0.0.5 \
         https://github.com/chalmers-revere/opendlv-video-h264-decoder.git \
         decoder-src
-
     - echo "Building h264decoder:v0.0.5 from local source..."
     - |
       docker buildx build --load \
         -f decoder-src/Dockerfile \
         -t h264decoder:v0.0.5 \
         decoder-src
-    # - docker network create --attachable processingnet || true
 
     - |
       docker run -d \
         --name decoder \
         --network testnet \
         --ipc=host \
-        -v "${CI_PROJECT_DIR}/src/recordings":/opt/vehicle-view/recordings \
+        -v "${CI_PROJECT_DIR}/src/recordings:/opt/vehicle-view/recordings" \
         -v /tmp:/tmp \
         -v "${CI_PROJECT_DIR}/process_results":/opt/output \
         h264decoder:v0.0.5 \
         --cid=253 --name=img --verbose
-    
     - echo "Waiting for decoder to spin up…"
     - sleep 10
 
@@ -125,12 +121,12 @@ selenium-play-video:
         registry.git.chalmers.se/courses/dit638/students/2025-group-07:v0.1.4 \
         -c "\
           template-opencv --cid=253 --name=img --width=640 --height=480 --verbose \
-            > /opt/output/output.csv\
-        "
-
+            > /opt/output/output.csv\"
     - echo "Files in process_results:"
-
     - ls process_results
+
+    - apk add --no-cache python3 py3-pip
+    - pip3 install --break-system-packages pandas matplotlib
     - python3 src/scripts/plot_comparison.py process_results
 
   artifacts:
