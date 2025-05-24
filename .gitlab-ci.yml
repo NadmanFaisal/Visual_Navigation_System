@@ -87,11 +87,8 @@ performance-test:
   
   script:
     - mkdir -p results
-
-    # Build template-app image (already includes template-opencv, decoder, cluon-replay)
     - docker build -t template-app .
 
-    # For each .rec file, run the following as a single Docker container
     - |
       for rec in src/recordings/CID-140-recording-*.rec; do
         echo "Processing $rec..."
@@ -112,12 +109,18 @@ performance-test:
             replay_pid=$!
             /usr/local/bin/opendlv-video-h264-decoder --cid=253 --name=img --width=640 --height=480 --file="/recordings/'"$base"'" > '"$decoder_log"' 2>&1 &
             decoder_pid=$!
-            # Wait for shared memory to appear
+            # Wait up to 20 seconds for shared memory to appear and be non-empty
             for i in $(seq 1 10); do
-              [ -e /tmp/img ] && break
+              if [ -s /tmp/img ]; then break; fi
               echo "Waiting for shared memory... ($i)"
               sleep 2
             done
+            if [ ! -s /tmp/img ]; then
+              echo "ERROR: Shared memory segment /tmp/img not created!" >&2
+              kill $replay_pid || true
+              kill $decoder_pid || true
+              exit 1
+            fi
             # Run template-opencv
             ./build/template-opencv --cid=253 --name=img --width=640 --height=480 > "/results/${base%.rec}.csv"
             # Cleanup
