@@ -100,6 +100,8 @@ selenium-play-video:
         decoder-src
     - echo "Building h264 decoder done"
 
+    - touch process_results/img
+
     - echo "pull docker image"
     - docker pull registry.git.chalmers.se/courses/dit638/students/2025-group-07:v0.1.4
 
