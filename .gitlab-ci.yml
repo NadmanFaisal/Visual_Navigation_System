@@ -66,6 +66,8 @@ selenium-play-video:
     - echo "$CI_REGISTRY_PASSWORD" | docker login registry.git.chalmers.se -u "$CI_REGISTRY_USER" --password-stdin
   script:
 
+    - touch /tmp/img
+
     - |
       cat > create_shm.c << 'EOF'
       #include <sys/ipc.h>
@@ -122,6 +124,7 @@ selenium-play-video:
     - echo "Building h264 decoder done"
 
     - touch process_results/img
+
 
     - echo "pull docker image"
     - docker pull registry.git.chalmers.se/courses/dit638/students/2025-group-07:v0.1.4
