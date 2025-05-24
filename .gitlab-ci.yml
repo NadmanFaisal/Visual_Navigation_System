@@ -60,19 +60,23 @@ selenium-play-video:
     DOCKER_HOST: tcp://docker:2375
     DOCKER_TLS_CERTDIR: ""
   before_script:
-    - apk add --no-cache python3 py3-pip chromium chromium-chromedriver curl
+    - apk add --no-cache python3 py3-pip chromium chromium-chromedriver bash git curl
     - pip3 install --break-system-packages selenium pandas matplotlib
+    - echo "$CI_REGISTRY_PASSWORD" | docker login registry.git.chalmers.se -u "$CI_REGISTRY_USER" --password-stdin
   script:
-    - mkdir -p results
+    - mkdir -p results process_results
     - docker network create --attachable testnet || true
+
     - |
       docker run -d \
         --name vehicleview \
         --network testnet \
-        -v "${CI_PROJECT_DIR}/src/recordings:/opt/vehicle-view/recordings" \
+        -v "${CI_PROJECT_DIR}/src/recordings":/opt/vehicle-view/recordings \
         -p 8081:8081 \
         chrberger/opendlv-vehicle-view:v0.0.64
     - sleep 10
+    - python3 src/scripts/extract_gui_data.py
+    - python3 src/scripts/plot_comparison.py results/
     - |
       docker run --rm --network testnet \
         -v "${CI_PROJECT_DIR}:/opt/project" \
@@ -82,28 +86,7 @@ selenium-play-video:
           python3 /opt/project/src/scripts/extract_gui_data.py && \
           python3 /opt/project/src/scripts/plot_comparison.py /opt/project/results\
         "
-  artifacts:
-    paths:
-      - results/
-      - video_frame.png
-      - gui_params.json
-    expire_in: 7 days
 
-process-video:
-  image: docker:24.0.7-cli
-  stage: test
-  tags:
-    - docker-build
-  services:
-    - name: docker:24.0.7-dind
-  variables:
-    DOCKER_HOST: tcp://docker:2375
-    DOCKER_TLS_CERTDIR: ""
-  before_script:
-    - mkdir -p process_results
-    - apk add --no-cache bash git
-    - echo "$CI_REGISTRY_PASSWORD" | docker login registry.git.chalmers.se -u "$CI_REGISTRY_USER" --password-stdin
-  script:
     - echo "Cloning H.264 decoder v0.0.5..."
     - |
       git clone --depth 1 --branch v0.0.5 \
@@ -116,29 +99,28 @@ process-video:
         -f decoder-src/Dockerfile \
         -t h264decoder:v0.0.5 \
         decoder-src
-
-    - docker network create --attachable processingnet || true
+    # - docker network create --attachable processingnet || true
 
     - |
       docker run -d \
         --name decoder \
-        --network processingnet \
+        --network testnet \
         --ipc=host \
         -v "${CI_PROJECT_DIR}/src/recordings":/opt/vehicle-view/recordings \
-        -v "${CI_PROJECT_DIR}/process_results":/opt/output \
         -v /tmp:/tmp \
+        -v "${CI_PROJECT_DIR}/process_results":/opt/output \
         h264decoder:v0.0.5 \
         --cid=253 --name=img --verbose
-
+    
     - echo "Waiting for decoder to spin up…"
     - sleep 10
 
     - |
       docker run --rm \
-        --network processingnet \
+        --network testnet \
         --ipc=host \
-        -v "${CI_PROJECT_DIR}/process_results":/opt/output \
         -v /tmp:/tmp \
+        -v "${CI_PROJECT_DIR}/process_results":/opt/output \
         --entrypoint sh \
         registry.git.chalmers.se/courses/dit638/students/2025-group-07:v0.1.4 \
         -c "\
@@ -146,20 +128,18 @@ process-video:
             > /opt/output/output.csv\
         "
 
-
     - echo "Files in process_results:"
-    - ls process_results
 
-    - apk add --no-cache python3 py3-pip
-    - pip3 install --break-system-packages pandas matplotlib
+    - ls process_results
     - python3 src/scripts/plot_comparison.py process_results
 
   artifacts:
     paths:
+      - results/
       - process_results/
-    expire_in: 1 week
-
-
+      - video_frame.png
+      - gui_params.json
+    expire_in: 7 days
 
 
 # coverage:
