@@ -109,10 +109,11 @@ selenium-play-video:
         --name decoder \
         --network testnet \
         --ipc=host \
-        -v /tmp:/tmp \
+        -v "${CI_PROJECT_DIR}/process_results":/tmp \
         -v "${CI_PROJECT_DIR}/process_results":/opt/output \
         h264decoder:v0.0.5 \
         --cid=253 --name=img
+    
     - echo "Waiting for shared‐memory token…"
     - |
       for i in $(seq 1 10); do
