@@ -99,18 +99,19 @@ selenium-play-video:
         -t h264decoder:v0.0.5 \
         decoder-src
     - echo "Building h264 decoder done"
+
+    - echo "Starting H.264 decoder…"
     - |
       docker run -d \
         --name decoder \
         --network testnet \
         --ipc=host \
-        -v "${CI_PROJECT_DIR}/src/recordings:/opt/vehicle-view/recordings" \
         -v /tmp:/tmp \
         -v "${CI_PROJECT_DIR}/process_results":/opt/output \
         h264decoder:v0.0.5 \
-        --cid=253 --name=img --verbose
-    - echo "Waiting for decoder to spin up…"
-    - sleep 10
+        --cid=253 --name=img
+    - echo "Waiting for decoder…"
+    - sleep 5
 
     - |
       docker run --rm --network testnet --ipc=host \
@@ -118,7 +119,7 @@ selenium-play-video:
         -v "${CI_PROJECT_DIR}/process_results":/opt/output \
         --entrypoint sh \
         registry.git.chalmers.se/courses/dit638/students/2025-group-07:v0.1.4 \
-        -c "template-opencv --cid=253 --name=img --width=640 --height=480 --verbose"
+        -c 'template-opencv --cid=253 --name=img --width=640 --height=480 --verbose > /opt/output/output.csv'
     - echo "Files in process_results:"
 
 
