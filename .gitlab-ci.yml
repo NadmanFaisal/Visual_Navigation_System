@@ -60,22 +60,26 @@ performance-test:
     - apk add --no-cache git python3 py3-pip cmake g++ gcc make libstdc++ opencv-dev curl
     - pip3 install --break-system-packages pandas matplotlib
     - docker info
+
     - echo "Building template-opencv image..."
     - docker build -f Dockerfile -t template-opencv .
+
     - echo "Building H264 decoder image..."
     - git clone --branch v0.0.5 https://github.com/chalmers-revere/opendlv-video-h264-decoder.git decoder-src
     - docker build -f decoder-src/Dockerfile -t h264decoder:v0.0.5 decoder-src
+
     - echo "Building cluon-replay from libcluon..."
     - git clone https://github.com/chrberger/libcluon.git
-    - cd libcluon && mkdir build && cd build
-    - cmake ..  # Don't use ../libcluon — it already is the right context
-    - make cluon-replay
-    - cp tools/cluon-replay /usr/local/bin/
-    - cd ../..
-
+    - cd libcluon/libcluon && mkdir build && cd build
+    - cmake ..
+    - make cluon-replay -j$(nproc || echo 2)  # Fallback in case nproc isn't available
+    - cp cluon-replay /usr/local/bin/
+    - cd ../../../
+  
   script:
     - mkdir -p results
     - docker build -t template-app .
+
     - |
       for rec in src/recordings/CID-140-recording-*.rec; do
         echo "Processing $rec..."
@@ -87,7 +91,7 @@ performance-test:
           continue
         fi
 
-        # Start cluon-replay
+        # Start cluon-replay in background
         cluon-replay --cid=111 --file="$rec" &
         replay_pid=$!
 
@@ -123,6 +127,7 @@ performance-test:
         kill $replay_pid || true
         sleep 3
       done
+
     - echo "Plotting results..."
     - python3 src/scripts/plot_comparison.py results/ > comparison.log
 
