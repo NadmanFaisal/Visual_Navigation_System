@@ -118,9 +118,10 @@ selenium-play-video:
         -v /tmp:/tmp \
         -v "${CI_PROJECT_DIR}/process_results":/opt/output \
         --entrypoint sh \
-        registry.git.chalmers.se/courses/dit638/students/2025-group-07:v0.1.4 \
+        registry.git.chalmers.se/...:v0.1.4 \
         -c 'template-opencv --cid=253 --name=img --width=640 --height=480 --verbose > /opt/output/output.csv'
     - echo "Files in process_results:"
+
     - ls process_results
 
     - apk add --no-cache python3 py3-pip
