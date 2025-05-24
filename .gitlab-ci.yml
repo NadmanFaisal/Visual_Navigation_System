@@ -74,6 +74,7 @@ selenium-play-video:
         -v "${CI_PROJECT_DIR}/src/recordings:/opt/vehicle-view/recordings" \
         -p 8081:8081 \
         chrberger/opendlv-vehicle-view:v0.0.64
+    - echo "Building h264 decoder"
     - sleep 10
 
     - |
@@ -97,7 +98,7 @@ selenium-play-video:
         -f decoder-src/Dockerfile \
         -t h264decoder:v0.0.5 \
         decoder-src
-
+    - echo "Building h264 decoder done"
     - |
       docker run -d \
         --name decoder \
