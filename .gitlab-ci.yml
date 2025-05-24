@@ -112,7 +112,8 @@ selenium-play-video:
     - echo "Waiting for decoder to spin up…"
     - sleep 10
 
-    - docker run --rm --network testnet --ipc=host \
+    - |
+      docker run --rm --network testnet --ipc=host \
         -v /tmp:/tmp \
         -v "${CI_PROJECT_DIR}/process_results":/opt/output \
         --entrypoint sh \
