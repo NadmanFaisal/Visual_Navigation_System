@@ -110,7 +110,7 @@ selenium-play-video:
       docker run -d \
         --name decoder \
         --network testnet \
-        --ipc=bridge \
+        --ipc=host \
         -v "${CI_PROJECT_DIR}/src/recordings":/opt/vehicle-view/recordings \
         -v "${CI_PROJECT_DIR}/process_results":/tmp \
         -v "${CI_PROJECT_DIR}/process_results":/opt/output \
@@ -130,7 +130,7 @@ selenium-play-video:
     - |
       docker run --rm \
         --network testnet \
-        --ipc=bridge \
+        --ipc=container:decoder \
         -v "${CI_PROJECT_DIR}/process_results":/tmp \
         -v "${CI_PROJECT_DIR}/process_results":/opt/output \
         --entrypoint sh \
