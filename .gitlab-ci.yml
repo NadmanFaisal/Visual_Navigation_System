@@ -110,16 +110,26 @@ selenium-play-video:
         -v "${CI_PROJECT_DIR}/process_results":/opt/output \
         h264decoder:v0.0.5 \
         --cid=253 --name=img
-    - echo "Waiting for decoder…"
-    - sleep 5
+    - echo "Waiting for shared‐memory token…"
+    - |
+      for i in $(seq 1 10); do
+        if docker exec decoder test -f /tmp/img; then
+          echo "Token found."; break;
+        else
+          echo "Still waiting…"; sleep 1;
+        fi
+      done
 
     - |
-      docker run --rm --network testnet --ipc=host \
+      docker run --rm \
+        --network testnet \
+        --ipc=host \
         -v /tmp:/tmp \
         -v "${CI_PROJECT_DIR}/process_results":/opt/output \
         --entrypoint sh \
         registry.git.chalmers.se/courses/dit638/students/2025-group-07:v0.1.4 \
         -c 'template-opencv --cid=253 --name=img --width=640 --height=480 --verbose > /opt/output/output.csv'
+
     - echo "Files in process_results:"
 
 
