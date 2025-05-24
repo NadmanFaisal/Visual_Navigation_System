@@ -57,7 +57,7 @@ performance-test:
   stage: test
   before_script:
     - echo "Installing dependencies..."
-    - apk add --no-cache git python3 py3-pip cmake g++ gcc make libstdc++ opencv-dev curl
+    - apk add --no-cache git python3 py3-pip cmake g++ gcc make libstdc++ opencv-dev curl coreutils
     - pip3 install --break-system-packages pandas matplotlib
     - docker info
 
@@ -101,8 +101,7 @@ performance-test:
         fi
 
         # Start cluon-replay in background
-        cluon-replay --cid=111 --file="$rec" &
-        replay_pid=$!
+        timeout 12s cluon-replay --cid=111 "$rec" &
 
         # Start decoder
         decoder_id=$(docker run -d --net=host --ipc=host \
