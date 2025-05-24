@@ -102,18 +102,19 @@ performance-test:
 
         # Start cluon-replay in background
         timeout 12s cluon-replay --cid=111 "$rec" &
+        replay_pid=$!
 
         # Start decoder
         decoder_id=$(docker run -d --net=host --ipc=host \
           -v "$(pwd)/src/recordings:/recordings" \
-          -v /tmp:/tmp \
+          -v "$(pwd)/tmp:/tmp" \
           h264decoder:v0.0.5 \
           --cid=111 --name=img --width=640 --height=480 --file="/recordings/$base")
 
         # Wait for shared memory segment
         success=0
         for i in {1..10}; do
-          if [ -e /tmp/img ]; then success=1; break; fi
+          if [ -e tmp/img ]; then success=1; break; fi
           echo "Waiting for decoder to start... ($i)"
           sleep 2
         done
@@ -127,7 +128,7 @@ performance-test:
         fi
 
         # Run template-opencv
-        docker run --rm --net=host --ipc=host -v /tmp:/tmp template-app \
+        docker run --rm --net=host --ipc=host -v "$(pwd)/tmp:/tmp" template-app \
           ./build/template-opencv --cid=111 --name=img --width=640 --height=480 \
           > "results/${base%.rec}.csv"
 
