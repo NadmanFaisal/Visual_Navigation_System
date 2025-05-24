@@ -60,13 +60,14 @@ selenium-play-video:
     DOCKER_HOST: tcp://docker:2375
     DOCKER_TLS_CERTDIR: ""
   before_script:
+    - touch /tmp/img
     - apk add --no-cache build-base
     - apk add --no-cache python3 py3-pip chromium chromium-chromedriver bash git curl
     - pip3 install --break-system-packages selenium pandas matplotlib
     - echo "$CI_REGISTRY_PASSWORD" | docker login registry.git.chalmers.se -u "$CI_REGISTRY_USER" --password-stdin
   script:
 
-    - touch /tmp/img
+
 
     - |
       cat > create_shm.c << 'EOF'
@@ -137,6 +138,7 @@ selenium-play-video:
         --ipc=host \
         -v "${CI_PROJECT_DIR}/src/recordings":/opt/vehicle-view/recordings \
         -v "${CI_PROJECT_DIR}/process_results":/opt/output \
+        -v /tmp:/tmp \
         h264decoder:v0.0.5 \
         --cid=253 --name=img
     
@@ -154,6 +156,7 @@ selenium-play-video:
       docker run --rm \
         --network testnet \
         --ipc=container:decoder \
+        -v /tmp:/tmp \
         -v "${CI_PROJECT_DIR}/process_results":/opt/output \
         --entrypoint sh \
         registry.git.chalmers.se/courses/dit638/students/2025-group-07:v0.1.4 \
