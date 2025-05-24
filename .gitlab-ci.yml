@@ -130,7 +130,7 @@ selenium-play-video:
     - |
       docker run --rm \
         --network testnet \
-        --ipc=host \
+        --ipc=container:decoder \
         -v "${CI_PROJECT_DIR}/process_results":/tmp \
         -v "${CI_PROJECT_DIR}/process_results":/opt/output \
         --entrypoint sh \
