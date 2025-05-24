@@ -123,6 +123,7 @@ process-video:
       docker run -d \
         --name decoder \
         --network processingnet \
+        --ipc=host \
         -v "${CI_PROJECT_DIR}/src/recordings":/opt/vehicle-view/recordings \
         -v "${CI_PROJECT_DIR}/process_results":/opt/output \
         -v /tmp:/tmp \
@@ -135,6 +136,7 @@ process-video:
     - |
       docker run --rm \
         --network processingnet \
+        --ipc=host \
         -v "${CI_PROJECT_DIR}/process_results":/opt/output \
         -v /tmp:/tmp \
         --entrypoint sh \
