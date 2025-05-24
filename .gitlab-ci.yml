@@ -109,6 +109,7 @@ selenium-play-video:
         --name decoder \
         --network testnet \
         --ipc=host \
+        -v "${CI_PROJECT_DIR}/process_results":/tmp \
         -v "${CI_PROJECT_DIR}/process_results":/opt/output \
         h264decoder:v0.0.5 \
         --cid=253 --name=img
@@ -127,6 +128,7 @@ selenium-play-video:
       docker run --rm \
         --network testnet \
         --ipc=host \
+        -v "${CI_PROJECT_DIR}/process_results":/tmp \
         -v "${CI_PROJECT_DIR}/process_results":/opt/output \
         --entrypoint sh \
         registry.git.chalmers.se/courses/dit638/students/2025-group-07:v0.1.4 \
