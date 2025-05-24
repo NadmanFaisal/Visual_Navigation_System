@@ -70,9 +70,16 @@ performance-test:
 
     - echo "Building cluon-replay from libcluon..."
     - git clone https://github.com/chrberger/libcluon.git
+    
+    - echo "Patching cluon.hpp to fix missing <cstdint>..."
+    - sed -i '64i #include <cstdint>' libcluon/libcluon/include/cluon/cluon.hpp
+
+    - echo "Removing -Werror=abi to prevent ABI mismatch build failure..."
+    - sed -i 's/-Werror=abi//g' libcluon/libcluon/CMakeLists.txt
+
     - cd libcluon/libcluon && mkdir build && cd build
     - cmake ..
-    - make cluon-replay -j$(nproc || echo 2)  # Fallback in case nproc isn't available
+    - make cluon-replay -j$(nproc || echo 2)
     - cp cluon-replay /usr/local/bin/
     - cd ../../../
   
