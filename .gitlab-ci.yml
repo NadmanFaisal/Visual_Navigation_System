@@ -85,7 +85,7 @@ selenium-play-video:
           apk add --no-cache python3 py3-pip chromium chromium-chromedriver && \
           pip3 install --break-system-packages selenium pandas matplotlib && \
           python3 /opt/project/src/scripts/extract_gui_data.py && \
-          python3 /opt/project/src/scripts/plot_comparison.py /opt/project/results\"
+          python3 /opt/project/src/scripts/plot_comparison.py /opt/project/results"
 
     - echo "Cloning H.264 decoder v0.0.5..."
     - |
