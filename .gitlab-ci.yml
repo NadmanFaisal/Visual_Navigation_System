@@ -137,7 +137,6 @@ selenium-play-video:
         --ipc=host \
         -v "${CI_PROJECT_DIR}/src/recordings":/opt/vehicle-view/recordings \
         -v "${CI_PROJECT_DIR}/process_results":/opt/output \
-
         h264decoder:v0.0.5 \
         --cid=253 --name=img
     
