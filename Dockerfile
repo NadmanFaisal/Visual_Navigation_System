@@ -58,8 +58,8 @@ WORKDIR /usr/bin
 
 COPY --from=builder /tmp/bin/template-opencv /usr/bin/template-opencv
 COPY run_pipeline.sh /usr/bin/run_pipeline.sh
-COPY cluon-replay /usr/local/bin/cluon-replay
-COPY opendlv-video-h264-decoder /usr/local/bin/opendlv-video-h264-decoder
+COPY bin/cluon-replay /usr/local/bin/cluon-replay
+COPY bin/opendlv-video-h264-decoder /usr/local/bin/opendlv-video-h264-decoder
 
 # Make sure binaries and script are executable
 RUN chmod +x /usr/bin/run_pipeline.sh /usr/bin/template-opencv /usr/local/bin/cluon-replay /usr/local/bin/opendlv-video-h264-decoder
