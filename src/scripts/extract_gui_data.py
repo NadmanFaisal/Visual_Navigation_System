@@ -12,7 +12,7 @@ options.add_argument("--disable-dev-shm-usage")
 driver = webdriver.Chrome(options=options)
 driver.set_window_size(1280, 720)
 
-driver.get("http://vehicleview:8081/recordings")
+driver.get("http://localhost:8081/recordings")
 
 for attempt in range(10):
     play_buttons = driver.find_elements(By.ID, "playFile")
