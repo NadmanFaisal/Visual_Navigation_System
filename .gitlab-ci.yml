@@ -63,7 +63,8 @@ selenium-play-video:
     - pip3 install --break-system-packages selenium pandas matplotlib
     - echo "$CI_REGISTRY_PASSWORD" | docker login registry.git.chalmers.se -u "$CI_REGISTRY_USER" --password-stdin
     - mkdir -p results process_results
-    - docker build https://github.com/chalmers-revere/opendlv-video-h264-decoder.git#v0.0.5 -f Dockerfile -t h264decoder:v0.0.5
+    - git clone --depth 1 --branch v0.0.5 https://github.com/chalmers-revere/opendlv-video-h264-decoder.git decoder-src
+    - docker build -f decoder-src/Dockerfile -t h264decoder:v0.0.5 decoder-src
   script:
     - docker-compose up --build -d
     - sleep 5
