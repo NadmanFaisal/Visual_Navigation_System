@@ -13,18 +13,16 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-# First stage for building the software:
+# Stage 1: Build your template-opencv application
 FROM ubuntu:18.04 as builder
 MAINTAINER Christian Berger "christian.berger@gu.se"
 
-ENV DEBIAN_FRONTEND noninteractive
+ENV DEBIAN_FRONTEND=noninteractive
 
-# Upgrade the Ubuntu 18.04 LTS base image
 RUN apt-get update -y && \
     apt-get upgrade -y && \
     apt-get dist-upgrade -y
 
-# Install the development libraries for OpenCV
 RUN apt-get install -y --no-install-recommends \
         ca-certificates \
         cmake \
@@ -34,29 +32,45 @@ RUN apt-get install -y --no-install-recommends \
 # Include this source tree and compile the sources
 ADD . /opt/sources
 WORKDIR /opt/sources
-RUN mkdir build && \
-    cd build && \
+RUN mkdir build && cd build && \
     cmake -D CMAKE_BUILD_TYPE=Release -D CMAKE_INSTALL_PREFIX=/tmp .. && \
     make && make install
 
 
 # Second stage for packaging the software into a software bundle:
+FROM ubuntu:18.04 as cluon-builder
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update -y && \
+    apt-get install -y --no-install-recommends \
+    git cmake g++ make
+
+RUN git clone https://github.com/chrberger/libcluon.git /cluon
+
+# Patch headers and CMakeLists to avoid ABI/build issues
+RUN sed -i 's/-Werror[a-zA-Z=-]*//g' /cluon/libcluon/CMakeLists.txt && \
+    sed -i '/#include <string>/a #include <cstdint>' /cluon/libcluon/include/cluon/cluon.hpp
+
+WORKDIR /cluon/libcluon
+RUN mkdir build && cd build && \
+    cmake .. && \
+    make cluon-replay -j$(nproc)
+
+
+# Stage 3: Final runtime image
 FROM ubuntu:18.04
 MAINTAINER Christian Berger "christian.berger@gu.se"
 
 ENV DEBIAN_FRONTEND noninteractive
 
-RUN apt-get update -y && \
-    apt-get upgrade -y && \
-    apt-get dist-upgrade -y
-
-RUN apt-get install -y --no-install-recommends \
-        libopencv-core3.2 \
-        libopencv-highgui3.2 \
-        libopencv-imgproc3.2 
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+    libopencv-core3.2 \
+    libopencv-highgui3.2 \
+    libopencv-imgproc3.2 \
+    && apt-get clean
 
 WORKDIR /usr/bin
-COPY --from=builder /tmp/bin/template-opencv .
-# Copy the OpenCV libraries
-# ENTRYPOINT ["/usr/bin/template-opencv"]
+COPY --from=builder /tmp/bin/template-opencv /usr/bin/template-opencv
+COPY --from=cluon-builder /cluon/libcluon/build/cluon-replay /usr/bin/cluon-replay
 CMD ["/usr/bin/template-opencv"]
