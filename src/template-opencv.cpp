@@ -231,13 +231,20 @@ void processFrame(cv::Mat &img,
 int32_t main(int32_t argc, char **argv) {
     int32_t retCode{1};
     auto commandlineArguments = cluon::getCommandlineArguments(argc, argv);
+
+    // Default CSV path
+    std::string csvFilePath = "/tmp/output.csv";
+    if (commandlineArguments.count("csv-out")) {
+        csvFilePath = commandlineArguments["csv-out"];
+    }
+
     if ((0 == commandlineArguments.count("cid")) ||
         (0 == commandlineArguments.count("name")) ||
         (0 == commandlineArguments.count("width")) ||
         (0 == commandlineArguments.count("height"))) {
         std::cerr << argv[0] << " attaches to a shared memory area containing an ARGB image." << std::endl;
-        std::cerr << "Usage:   " << argv[0] << " --cid=<OD4 session> --name=<name of shared memory area> [--verbose]" << std::endl;
-        std::cerr << "Example: " << argv[0] << " --cid=253 --name=img --width=640 --height=480 --verbose" << std::endl;
+        std::cerr << "Usage:   " << argv[0] << " --cid=<OD4 session> --name=<name of shared memory area> --width=<w> --height=<h> [--csv-out=<csvfile>] [--verbose]" << std::endl;
+        std::cerr << "Example: " << argv[0] << " --cid=253 --name=img --width=640 --height=480 --csv-out=/results/file.csv --verbose" << std::endl;
     }
     else {
         const std::string NAME   {commandlineArguments["name"]};
@@ -248,9 +255,9 @@ int32_t main(int32_t argc, char **argv) {
         std::unique_ptr<cluon::SharedMemory> sharedMemory{new cluon::SharedMemory{NAME}};
 
         // Creating CSV File
-        std::ofstream csvFile("/tmp/output.csv");
+        std::ofstream csvFile(csvFilePath);
         if (!csvFile.is_open()) {
-            std::cerr << "ERROR: Could not open CSV file for writing.\n";
+            std::cerr << "ERROR: Could not open CSV file for writing: " << csvFilePath << "\n";
             return 1;
         }
         csvFile << "group_id,sample_timestamp,estimated_steering,groundSteering_heading\n";
@@ -291,8 +298,7 @@ int32_t main(int32_t argc, char **argv) {
             while (od4.isRunning()) {
                 sharedMemory->wait();
                 sharedMemory->lock();
-                
-                
+
                 cv::Mat wrapped(HEIGHT, WIDTH, CV_8UC4, sharedMemory->data());
                 cv::Mat img = wrapped.clone();
 
@@ -306,11 +312,6 @@ int32_t main(int32_t argc, char **argv) {
                              countCW, countCCW, nrFrames, nrAccFrames,
                              nrLeftTurn, nrRightTurn, nrMatchLeft, nrMatchRight,
                              gsr, microTotal, csvFile, VERBOSE);
-
-                // if (VERBOSE) {
-                //     cv::imshow(sharedMemory->name().c_str(), img);
-                //     cv::waitKey(1);
-                // }
             }
             csvFile.close();
             retCode = 0;

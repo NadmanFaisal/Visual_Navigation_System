@@ -1,0 +1,11 @@
+version: '3.8'
+services:
+  pipeline:
+    image: template-app  
+    build: .
+    volumes:
+      - ./src/recordings:/recordings
+      - ./results:/results
+      - /tmp:/tmp
+    network_mode: host
+    ipc: host
