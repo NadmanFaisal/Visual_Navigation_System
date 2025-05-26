@@ -67,7 +67,7 @@ selenium-play-video:
     - docker build -f decoder-src/Dockerfile -t h264decoder:v0.0.5 decoder-src
   script:
     - docker-compose -f docker-compose.yml up --build -d
-    - docker-compose exec selenium python3 extract_gui_data.py
+    - docker-compose up --build selenium
     - docker-compose down
     - ls process_results
     - python3 src/scripts/plot_comparison.py process_results
