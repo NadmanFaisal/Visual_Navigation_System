@@ -60,7 +60,7 @@ selenium-play-video:
     DOCKER_TLS_CERTDIR: ""
   before_script:
     - apk add --no-cache build-base bash git curl python3 py3-pip chromium chromium-chromedriver
-    - pip3 install --break-system-packages selenium pandas matplotlib
+    - pip3 install --break-system-packages selenium pandas matplotlib requests
     - echo "$CI_REGISTRY_PASSWORD" | docker login registry.git.chalmers.se -u "$CI_REGISTRY_USER" --password-stdin
     - mkdir -p results process_results
     - git clone --depth 1 --branch v0.0.5 https://github.com/chalmers-revere/opendlv-video-h264-decoder.git decoder-src
