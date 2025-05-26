@@ -48,3 +48,18 @@ services:
       done &&
       template-opencv --cid=253 --name=img --width=640 --height=480 --verbose > /opt/output/output.csv
       "
+
+  selenium:
+    image: python:3.10-slim
+    depends_on:
+      - vehicleview
+    working_dir: /scripts
+    volumes:
+      - ./src/scripts:/scripts
+    command: >
+      sh -c "
+      apt-get update &&
+      apt-get install -y chromium-driver chromium wget unzip &&
+      pip install selenium &&
+      python3 extract_gui_data.py
+      "

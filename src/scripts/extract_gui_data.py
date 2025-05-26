@@ -5,21 +5,6 @@ import time
 import json
 import requests
 
-VEHICLEVIEW_URL = "http://localhost:8081/recordings"
-
-print("Vechicle View avaialbility...")
-for attempt in range(10):
-    try:
-        res = requests.get(VEHICLEVIEW_URL, timeout=2)
-        if res.status_code == 200:
-            print("VehicleView GUI is on.")
-            break
-    except requests.exceptions.RequestException:
-        print(f"[{attempt+1}/10] VehicleView not on, retrying...")
-        time.sleep(2)
-else:
-    raise RuntimeError("VehicleView didnt work on localhost:8081")
-
 options = Options()
 options.add_argument("--headless")
 options.add_argument("--no-sandbox")
@@ -28,7 +13,7 @@ options.add_argument("--disable-dev-shm-usage")
 driver = webdriver.Chrome(options=options)
 driver.set_window_size(1280, 720)
 
-driver.get(VEHICLEVIEW_URL)
+driver.get("http://vehicleview:8081/recordings")
 
 for attempt in range(10):
     play_buttons = driver.find_elements(By.ID, "playFile")
