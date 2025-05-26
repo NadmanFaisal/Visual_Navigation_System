@@ -3,7 +3,6 @@ from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.common.by import By
 import time
 import json
-import requests
 
 options = Options()
 options.add_argument("--headless")
