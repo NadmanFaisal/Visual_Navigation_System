@@ -59,3 +59,4 @@ WORKDIR /usr/bin
 COPY --from=builder /tmp/bin/template-opencv .
 # Copy the OpenCV libraries
 # ENTRYPOINT ["/usr/bin/template-opencv"]
+CMD ["/usr/bin/template-opencv"]

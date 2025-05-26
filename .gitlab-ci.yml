@@ -94,12 +94,13 @@ performance-test:
         echo "Processing $rec..."
         base=$(basename "$rec")
         out_csv="results/${base%.rec}.csv"
-        decoder_log="results/${base%.rec}-decoder.log"
+        decoder_log="/results/${base%.rec}-decoder.log"
 
         # Run the whole pipeline in a single container, sharing /tmp for SysV IPC
         docker run --rm \
           -v "$(pwd)/src/recordings:/recordings" \
           -v "$(pwd)/results:/results" \
+          -v /usr/local/bin/cluon-replay:/usr/local/bin/cluon-replay \
           --ipc=host --net=host \
           template-app \
           /bin/sh -c '
@@ -107,7 +108,7 @@ performance-test:
             rm -f /tmp/img
             timeout 15s cluon-replay --cid=253 "/recordings/'"$base"'" &
             replay_pid=$!
-            /usr/local/bin/opendlv-video-h264-decoder --cid=253 --name=img --width=640 --height=480 --file="/recordings/'"$base"'" > '"$decoder_log"' 2>&1 &
+            /usr/local/bin/opendlv-video-h264-decoder --cid=253 --name=img --width=640 --height=480 --file="/recordings/'"$base"'" > "$decoder_log" 2>&1 &
             decoder_pid=$!
             # Wait up to 20 seconds for shared memory to appear and be non-empty
             for i in $(seq 1 10); do
