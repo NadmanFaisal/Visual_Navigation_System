@@ -48,7 +48,6 @@ build-and-test:
     # - docker buildx version
     # - docker build -f Dockerfile .
 
-
 selenium-play-video:
   image: docker:24.0.7-cli
   stage: test
@@ -60,128 +59,157 @@ selenium-play-video:
     DOCKER_HOST: tcp://docker:2375
     DOCKER_TLS_CERTDIR: ""
   before_script:
-    - touch /tmp/img
-    - apk add --no-cache build-base
-    - apk add --no-cache python3 py3-pip chromium chromium-chromedriver bash git curl
+    - apk add --no-cache build-base bash git curl python3 py3-pip chromium chromium-chromedriver
     - pip3 install --break-system-packages selenium pandas matplotlib
     - echo "$CI_REGISTRY_PASSWORD" | docker login registry.git.chalmers.se -u "$CI_REGISTRY_USER" --password-stdin
-  script:
-
-
-
-    - |
-      cat > create_shm.c << 'EOF'
-      #include <sys/ipc.h>
-      #include <sys/shm.h>
-      #include <stdio.h>
-      int main() {
-          key_t key = ftok("/tmp/img", 1);
-          if(key == -1) { perror("ftok"); return 1; }
-          // Must match the size the decoder expects: width*height*4 bytes
-          size_t size = 640 * 480 * 4;
-          int id = shmget(key, size, IPC_CREAT | 0666);
-          if (id < 0) { perror("shmget"); return 1; }
-          return 0;
-      }
-      EOF
-
-    - gcc create_shm.c -o create_shm
-    - ./create_shm
-
     - mkdir -p results process_results
-    - docker network create --attachable testnet || true
-
-    - |
-      docker run -d \
-        --name vehicleview \
-        --network testnet \
-        -v "${CI_PROJECT_DIR}/src/recordings:/opt/vehicle-view/recordings" \
-        -p 8081:8081 \
-        chrberger/opendlv-vehicle-view:v0.0.64
-    - echo "Building h264 decoder"
-    - sleep 10
-
-    - |
-      docker run --rm \
-        --network testnet \
-        -v "${CI_PROJECT_DIR}:/opt/project" \
-        docker:24.0.7-cli sh -c "\
-          apk add --no-cache python3 py3-pip chromium chromium-chromedriver && \
-          pip3 install --break-system-packages selenium pandas matplotlib && \
-          python3 /opt/project/src/scripts/extract_gui_data.py && \
-          python3 /opt/project/src/scripts/plot_comparison.py /opt/project/results"
-
-    - echo "Cloning H.264 decoder v0.0.5..."
-    - |
-      git clone --depth 1 --branch v0.0.5 \
-        https://github.com/chalmers-revere/opendlv-video-h264-decoder.git \
-        decoder-src
-    - echo "Building h264decoder:v0.0.5 from local source..."
-    - |
-      docker buildx build --load \
-        -f decoder-src/Dockerfile \
-        -t h264decoder:v0.0.5 \
-        decoder-src
-    - echo "Building h264 decoder done"
-
-    - touch process_results/img
-
-
-    - echo "pull docker image"
-    - docker pull registry.git.chalmers.se/courses/dit638/students/2025-group-07:v0.1.4
-
-    - echo "Starting H.264 decoder…"
-    - |
-      docker run -d \
-        --name decoder \
-        --network testnet \
-        --ipc=host \
-        -v "${CI_PROJECT_DIR}/src/recordings":/opt/vehicle-view/recordings \
-        -v "${CI_PROJECT_DIR}/process_results":/opt/output \
-        -v /tmp:/tmp \
-        h264decoder:v0.0.5 \
-        --cid=253 --name=img
-    
-    - echo "Waiting for decoder to attach…"
-    - |
-      for i in $(seq 1 10); do
-        if docker exec decoder ipcs -m | grep $(./create_shm); then
-          echo "Segment is up."; break;
-        else
-          echo "Still waiting…"; sleep 1;
-        fi
-      done
-
-    - |
-      docker run --rm \
-        --network testnet \
-        --ipc=container:decoder \
-        -v /tmp:/tmp \
-        -v "${CI_PROJECT_DIR}/process_results":/opt/output \
-        --entrypoint sh \
-        registry.git.chalmers.se/courses/dit638/students/2025-group-07:v0.1.4 \
-        -c "template-opencv --cid=253 --name=img --width=640 --height=480 --verbose \
-          > /opt/output/output.csv"
-    - echo "Files in process_results:"
-
-
+    - docker build https://github.com/chalmers-revere/opendlv-video-h264-decoder.git#v0.0.5 -f Dockerfile -t h264decoder:v0.0.5
+  script:
+    - docker-compose up --build -d
+    - sleep 5
+    - python3 src/scripts/extract_gui_data.py
+    - sleep 15
+    - docker-compose down
     - ls process_results
-
-    - apk add --no-cache python3 py3-pip
-    - pip3 install --break-system-packages pandas matplotlib
     - python3 src/scripts/plot_comparison.py process_results
-
   artifacts:
     paths:
       - results/
       - process_results/
-      - video_frame.png
-      - gui_params.json
     expire_in: 7 days
+    
+#selenium-play-video:
+#  image: docker:24.0.7-cli
+#  stage: test
+#  tags:
+#    - docker-build
+#  services:
+#    - name: docker:24.0.7-dind
+#  variables:
+#    DOCKER_HOST: tcp://docker:2375
+#    DOCKER_TLS_CERTDIR: ""
+#  before_script:
+#    - touch /tmp/img
+#    - apk add --no-cache build-base
+#    - apk add --no-cache python3 py3-pip chromium chromium-chromedriver bash git curl
+#    - pip3 install --break-system-packages selenium pandas matplotlib
+#    - echo "$CI_REGISTRY_PASSWORD" | docker login registry.git.chalmers.se -u "$CI_REGISTRY_USER" --password-stdin
+#  script:
+#
+#
+#
+#    - |
+#      cat > create_shm.c << 'EOF'
+#      #include <sys/ipc.h>
+#      #include <sys/shm.h>
+#      #include <stdio.h>
+#      int main() {
+#          key_t key = ftok("/tmp/img", 1);
+#          if(key == -1) { perror("ftok"); return 1; }
+#          // Must match the size the decoder expects: width*height*4 bytes
+#          size_t size = 640 * 480 * 4;
+#          int id = shmget(key, size, IPC_CREAT | 0666);
+#          if (id < 0) { perror("shmget"); return 1; }
+#          return 0;
+#      }
+#      EOF
+#
+#    - gcc create_shm.c -o create_shm
+#    - ./create_shm
+#
+#    - mkdir -p results process_results
+#    - docker network create --attachable testnet || true
+#
+#    - |
+#      docker run -d \
+#        --name vehicleview \
+#        --network testnet \
+#        -v "${CI_PROJECT_DIR}/src/recordings:/opt/vehicle-view/recordings" \
+#        -p 8081:8081 \
+#        chrberger/opendlv-vehicle-view:v0.0.64
+#    - echo "Building h264 decoder"
+#    - sleep 10
+#
+#    - |
+#      docker run --rm \
+#        --network testnet \
+#        -v "${CI_PROJECT_DIR}:/opt/project" \
+#        docker:24.0.7-cli sh -c "\
+#          apk add --no-cache python3 py3-pip chromium chromium-chromedriver && \
+#          pip3 install --break-system-packages selenium pandas matplotlib && \
+#          python3 /opt/project/src/scripts/extract_gui_data.py && \
+#          python3 /opt/project/src/scripts/plot_comparison.py /opt/project/results"
+#
+#    - echo "Cloning H.264 decoder v0.0.5..."
+#    - |
+#      git clone --depth 1 --branch v0.0.5 \
+#        https://github.com/chalmers-revere/opendlv-video-h264-decoder.git \
+#        decoder-src
+#    - echo "Building h264decoder:v0.0.5 from local source..."
+#    - |
+#      docker buildx build --load \
+#        -f decoder-src/Dockerfile \
+#        -t h264decoder:v0.0.5 \
+#        decoder-src
+#    - echo "Building h264 decoder done"
+#
+#    - touch process_results/img
+#
+#
+#    - echo "pull docker image"
+#    - docker pull registry.git.chalmers.se/courses/dit638/students/2025-group-07:v0.1.4
+#
+#    - echo "Starting H.264 decoder…"
+#    - |
+#      docker run -d \
+#        --name decoder \
+#        --network testnet \
+#        --ipc=host \
+#        -v "${CI_PROJECT_DIR}/src/recordings":/opt/vehicle-view/recordings \
+#        -v "${CI_PROJECT_DIR}/process_results":/opt/output \
+#        -v /tmp:/tmp \
+#        h264decoder:v0.0.5 \
+#        --cid=253 --name=img
+#    
+#    - echo "Waiting for decoder to attach…"
+#    - |
+#      for i in $(seq 1 10); do
+#        if docker exec decoder ipcs -m | grep $(./create_shm); then
+#          echo "Segment is up."; break;
+#        else
+#          echo "Still waiting…"; sleep 1;
+#        fi
+#      done
+#
+#    - |
+#      docker run --rm \
+#        --network testnet \
+#        --ipc=container:decoder \
+#        -v /tmp:/tmp \
+#        -v "${CI_PROJECT_DIR}/process_results":/opt/output \
+#        --entrypoint sh \
+#        registry.git.chalmers.se/courses/dit638/students/2025-group-07:v0.1.4 \
+#        -c "template-opencv --cid=253 --name=img --width=640 --height=480 --verbose \
+#          > /opt/output/output.csv"
+#    - echo "Files in process_results:"
+#
+#
+#    - ls process_results
+#
+#    - apk add --no-cache python3 py3-pip
+#    - pip3 install --break-system-packages pandas matplotlib
+#    - python3 src/scripts/plot_comparison.py process_results
+#
+#  artifacts:
+#    paths:
+#      - results/
+#      - process_results/
+#      - video_frame.png
+#      - gui_params.json
+#    expire_in: 7 days
 
 
 # coverage:
-##c
 #   image: ubuntu:16.04
 #   tags:
 #     - docker-build
