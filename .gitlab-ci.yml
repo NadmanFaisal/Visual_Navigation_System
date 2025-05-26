@@ -121,11 +121,8 @@ performance-test:
               kill $decoder_pid || true
               exit 1
             fi
-
-            ls -lh /tmp/img || echo "No shared memory file /tmp/img!"
-
             # Run template-opencv
-            /usr/bin/tmp/bin/template-opencv --cid=253 --name=img --width=640 --height=480 --verbose
+            /usr/bin/template-opencv --cid=253 --name=img --width=640 --height=480
             # Cleanup
             kill $replay_pid || true
             kill $decoder_pid || true
