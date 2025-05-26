@@ -43,11 +43,12 @@ ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update -y && \
     apt-get install -y --no-install-recommends \
-    git cmake g++ make
+    ca-certificates \
+    git cmake g++ make && \
+    update-ca-certificates
 
 RUN git clone https://github.com/chrberger/libcluon.git /cluon
 
-# Patch headers and CMakeLists to avoid ABI/build issues
 RUN sed -i 's/-Werror[a-zA-Z=-]*//g' /cluon/libcluon/CMakeLists.txt && \
     sed -i '/#include <string>/a #include <cstdint>' /cluon/libcluon/include/cluon/cluon.hpp
 
