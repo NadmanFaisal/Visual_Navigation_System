@@ -58,20 +58,26 @@ RUN mkdir build && cd build && \
     make cluon-replay -j$(nproc)
 
 
-# Stage 3: Final runtime image
+# Stage 3: Build opendlv-video-h264-decoder
+FROM ubuntu:18.04 as decoder-builder
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update -y && apt-get install -y --no-install-recommends \
+    ca-certificates git cmake g++ make libx264-dev libavcodec-dev libavformat-dev \
+    libavutil-dev libswscale-dev
+
+RUN git clone --branch v0.0.5 https://github.com/chalmers-revere/opendlv-video-h264-decoder.git /decoder
+WORKDIR /decoder
+RUN mkdir build && cd build && cmake .. && make -j$(nproc)
+
+# Stage 4: Final image
 FROM ubuntu:18.04
-MAINTAINER Christian Berger "christian.berger@gu.se"
-
-ENV DEBIAN_FRONTEND noninteractive
-
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends \
-    libopencv-core3.2 \
-    libopencv-highgui3.2 \
-    libopencv-imgproc3.2 \
-    && apt-get clean
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libopencv-core3.2 libopencv-highgui3.2 libopencv-imgproc3.2 && apt-get clean
 
 WORKDIR /usr/bin
 COPY --from=builder /tmp/bin/template-opencv /usr/bin/template-opencv
 COPY --from=cluon-builder /cluon/libcluon/build/cluon-replay /usr/bin/cluon-replay
+COPY --from=decoder-builder /decoder/build/opendlv-video-h264-decoder /usr/local/bin/opendlv-video-h264-decoder
+
 CMD ["/usr/bin/template-opencv"]
