@@ -45,8 +45,8 @@ build-and-test:
     - when: on_success
   script:
     - echo "Building and testing..."
-    # - docker buildx version
-    # - docker build -f Dockerfile .
+    - docker buildx version
+    - docker build -f Dockerfile .
 
 # coverage:
 #   image: ubuntu:16.04
