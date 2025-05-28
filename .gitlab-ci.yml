@@ -23,7 +23,6 @@ variables:
 
 services:
   - name: docker:24.0.7-dind
-    alias: docker
 
 stages:
   - build
@@ -84,19 +83,20 @@ visualize:
     - pip install pandas matplotlib
     - mkdir -p results
   script:
-    - |
-      echo "Starting replay"
-      docker run -d --rm --name od4-replay --init --ipc=host --net=host \
+    - echo "Docker info"
+    - docker info  
+    - echo "Starting replay"
+    - docker run -d --rm --name od4-replay --init --ipc=host --net=host \
         -v "$CI_PROJECT_DIR/recordings:/opt/vehicle-view/recordings" \
         registry.opendlv.org/community/opendlv-data-replay-video-h264:latest \
         --cid=253 --name img --argb --verbose
 
     - echo "Running decoder"
-    - xvfb-run docker run --rm --name h264dec -v "$CI_PROJECT_DIR/results:/tmp" \
+    - xvfb-run docker run --rm --name h264dec -v $CI_PROJECT_DIR/results:/tmp \
         h264decoder:v0.0.5 --cid=253 --name=img
 
     - echo "Running my algorithm"
-    - xvfb-run docker run --rm --name opencvproc --ipc=host -v "$CI_PROJECT_DIR/results:/tmp" \
+    - xvfb-run docker run --rm --name opencvproc --ipc=host -v $CI_PROJECT_DIR/results:/tmp \
         my-opencv-example:latest --cid=253 --name=img --width=640 --height=480 --verbose
 
     - echo "Plotting"
@@ -106,7 +106,6 @@ visualize:
     paths:
       - results/output.csv
       - results/steering_plot.png
-
 
 # This section describes what shall be done to deploy artefacts from the project.
 release:
