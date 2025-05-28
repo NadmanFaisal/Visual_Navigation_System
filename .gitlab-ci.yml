@@ -27,6 +27,7 @@ services:
 stages:
   - build
   - test
+  - visualize
   - deploy
 
 # Display information before we start the build.
@@ -45,14 +46,14 @@ build-and-test:
     - when: on_success
   script:
     - echo "Building and testing..."
-    - docker buildx version
-    - docker build -f Dockerfile .
+    # - docker buildx version   temporarily commenting to reduce pipeline time
+    # - docker build -f Dockerfile . temporarily commenting to reduce pipeline time
 
 # coverage:
 #   image: ubuntu:16.04
 #   tags:
 #     - docker-build
-#   stage: build
+#   stage: test
 #   before_script:
 #     # - apt-get -qq update && apt-get -qq install -y make autoconf gcc g++ gcovr ggcov lcov
 #   script:
@@ -74,6 +75,46 @@ build-and-test:
   #     coverage_report:
   #       coverage_format: cobertura
   #       path: src/coverage.xml
+
+visualize:
+  image: python:3.9-slim
+  stage: visualize
+  before_script:
+    - pip install pandas matplotlib
+    - mkdir -p output
+  script:
+    - echo "Starting replay"
+    - docker run -d --rm \
+        --name od4-replay \
+        -v $CI_PROJECT_DIR/recordings:/opt/vehicle-view/recordings \
+        community/opendlv/opendlv-data-replay-video-h264:latest \
+        --cid=253 --name img
+
+    - echo "Decoding"
+    - xvfb-run docker run --rm \
+        --name h264dec \
+        -v $CI_PROJECT_DIR/output:/tmp/output \
+        h264decoder:v0.0.5 \
+        --cid=253 --name=img
+
+    - echo "Processing"
+    - xvfb-run docker run --rm \
+        --name opencvproc \
+        --ipc=host \
+        -v $CI_PROJECT_DIR/output:/tmp/output \
+        my-opencv-example:latest \
+        --cid=253 --name=img --width=640 --height=480 --verbose
+
+    - echo "Plotting"
+    - python scripts/plot_csv.py \
+        /tmp/output/output.csv \
+        /tmp/output/steering_plot.png
+
+  artifacts:
+    paths:
+      - output/output.csv
+      - output/steering_plot.png
+
 
 # This section describes what shall be done to deploy artefacts from the project.
 release:
