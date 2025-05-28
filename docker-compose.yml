@@ -17,7 +17,8 @@ services:
     container_name: decoder
     depends_on:
       - vehicleview
-    command: ["--cid=253", "--name=img"]
+    command: >
+      sh -c "touch /tmp/img && exec decoder --cid=253 --name=img"
     environment:
       - DISPLAY=:0
     volumes:
