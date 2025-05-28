@@ -81,39 +81,51 @@ visualize:
   stage: visualize
   before_script:
     - pip install pandas matplotlib
-    - mkdir -p output
+    - mkdir -p results
   script:
     - echo "Starting replay"
     - docker run -d --rm \
         --name od4-replay \
+        --init \
+        --ipc=host \
+        --net=host \
         -v $CI_PROJECT_DIR/recordings:/opt/vehicle-view/recordings \
-        community/opendlv/opendlv-data-replay-video-h264:latest \
-        --cid=253 --name img
+        registry.opendlv.org/community/opendlv-data-replay-video-h264:latest \
+        --cid=253 \
+        --name img \
+        --argb \
+        --verbose
 
-    - echo "Decoding"
+    - echo "Running decoder"
     - xvfb-run docker run --rm \
         --name h264dec \
-        -v $CI_PROJECT_DIR/output:/tmp/output \
+        -v $CI_PROJECT_DIR/results:/tmp \
         h264decoder:v0.0.5 \
         --cid=253 --name=img
 
-    - echo "Processing"
+    - echo "Running my algorithm"
     - xvfb-run docker run --rm \
         --name opencvproc \
         --ipc=host \
-        -v $CI_PROJECT_DIR/output:/tmp/output \
+        -v $CI_PROJECT_DIR/results:/tmp \
         my-opencv-example:latest \
         --cid=253 --name=img --width=640 --height=480 --verbose
 
     - echo "Plotting"
     - python scripts/plot_csv.py \
-        /tmp/output/output.csv \
-        /tmp/output/steering_plot.png
+        results/output.csv \
+        results/steering_plot.png
 
   artifacts:
     paths:
-      - output/output.csv
-      - output/steering_plot.png
+      - results/output.csv
+      - results/steering_plot.png
+
+
+  artifacts:
+    paths:
+      - results/output.csv
+      - results/steering_plot.png
 
 
 # This section describes what shall be done to deploy artefacts from the project.
