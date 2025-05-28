@@ -1,2 +1,5 @@
 src/build/
 .vscode/
+**:Zone.Identifier
+src/export
+.DS_Store
