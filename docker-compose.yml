@@ -50,15 +50,17 @@ services:
       "
 
   selenium:
-    image: python:3.10-slim
+    image: seleniarm/standalone-chromium:latest
     container_name: selenium
     depends_on:
       - vehicleview
-    working_dir: /scripts
+    environment:
+      - SE_NODE_MAX_SESSIONS=1
     volumes:
       - ./src/scripts:/scripts
+    working_dir: /scripts
     entrypoint: >
       sh -c "
-      pip install selenium pandas matplotlib &&
+      pip install pandas matplotlib &&
       python3 extract_gui_data.py
       "
