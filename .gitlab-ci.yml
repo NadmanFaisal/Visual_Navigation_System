@@ -50,6 +50,8 @@ build-and-test:
 
 performance-test:
   image: nabilsaa/ci-base:latest
+  tags:
+    - docker-build
   stage: test
   script:
     - mkdir -p offline-evaluation/output/plots
@@ -76,6 +78,8 @@ performance-test:
 
 performance-regression:
   image: nabilsaa/ci-base:latest
+  tags:
+    - docker-build
   stage: test
   script:
     - mkdir -p offline-evaluation/output
