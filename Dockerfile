@@ -34,16 +34,16 @@ RUN mkdir build && cd build && \
     cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/tmp .. && \
     make && make install
 
-# Stage 2: Runtime environment
+# -----------------------
+
 FROM ubuntu:22.04
 MAINTAINER Christian Berger "christian.berger@gu.se"
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-RUN apt-get install -y --no-install-recommends \
-        libopencv-core-dev \
-        libopencv-highgui-dev \
-        libopencv-imgproc-dev
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+        libopencv-dev
 
 WORKDIR /usr/bin
 COPY --from=builder /tmp/bin/template-opencv .
