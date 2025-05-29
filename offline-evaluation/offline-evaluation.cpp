@@ -81,6 +81,8 @@ void processFrame(cv::Mat& img, int64_t timestamp, std::ofstream& out,
         if (countCCW >= DECISION_FRAMES) direction = "Counter-Clockwise";
     }
 
+    // Test Comment 
+    
     // Compute steering
     double steer = 0;
     if (areaY > 0 && areaB > 0) {
