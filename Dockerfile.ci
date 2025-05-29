@@ -23,7 +23,8 @@ RUN pip3 install pandas matplotlib
 # --- Build and install libyuv ---
 RUN git clone https://chromium.googlesource.com/libyuv/libyuv /opt/libyuv && \
     cd /opt/libyuv && \
-    cmake . && make && make install
+    cmake . && make && make install && \
+    echo "/usr/local/lib" > /etc/ld.so.conf.d/libyuv.conf && ldconfig
 
 # --- Build and install OpenH264 ---
 RUN git clone https://github.com/cisco/openh264.git /opt/openh264 && \
@@ -45,5 +46,10 @@ RUN rm -rf /opt/data/rec2csv-png/build && \
 
 # --- Ensure it's available globally ---
 RUN chmod +x /usr/bin/rec2csv-png
+
+# --- Build offline-evaluation ---
+RUN g++ -std=c++17 -o /usr/bin/offline-evaluation \
+    /opt/data/offline-evaluation/offline-evaluation.cpp \
+    `pkg-config --cflags --libs opencv4`
 
 CMD ["bash"]
