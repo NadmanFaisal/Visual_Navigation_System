@@ -89,9 +89,9 @@ void processFrame(cv::Mat& img, int64_t timestamp, std::ofstream& out,
         double laneCX = (ctrY.x + ctrB.x) / 2.0;
         steer = clampSteering((laneCX - carCX) / (W / 2.0));
     } else if (areaY > 0) {
-        steer = clampSteering(direction == "Clockwise" ? 0.1 : -0.1);
+        steer = clampSteering(direction == "Clockwise" ? 0.11 : -0.11);
     } else if (areaB > 0) {
-        steer = clampSteering(direction == "Clockwise" ? -0.1 : 0.1);
+        steer = clampSteering(direction == "Clockwise" ? -0.11 : 0.11);
     }
 
     // Output
