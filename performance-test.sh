@@ -15,11 +15,9 @@ PLOTS_DIR="$ROOT/offline-evaluation/output/plots"
 
 mkdir -p "$PNG_ROOT" "$CSV_ROOT" "$STEERING_OUT" "$PLOTS_DIR"
 
-if [ ! -f offline-evaluation/offline-evaluation ]; then
-  echo "Compiling offline-evaluation from source..."
-  g++ -std=c++17 -o offline-evaluation/offline-evaluation offline-evaluation/offline-evaluation.cpp $(pkg-config --cflags --libs opencv4)
-  chmod +x offline-evaluation/offline-evaluation
-fi
+echo "Compiling offline-evaluation from source..."
+g++ -std=c++17 -o offline-evaluation/offline-evaluation offline-evaluation/offline-evaluation.cpp $(pkg-config --cflags --libs opencv4)
+chmod +x offline-evaluation/offline-evaluation
 
 LOOP_LIMIT=1
 
