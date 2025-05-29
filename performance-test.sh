@@ -35,12 +35,14 @@ for REC_FILE in "$RECORDINGS_DIR"/*.rec; do
   rm -f "$ROOT"/rec2csv-png/*.csv
 
   # Run Docker conversion
-  docker run --rm \
-    -v "$ROOT:/opt/data" \
-    -w /opt/data \
-    $DOCKER_IMAGE \
-    --rec="recordings/$BASENAME.rec" \
-    --odvd="$ODVD_PATH"
+  # docker run --rm \
+  #   -v "$ROOT:/opt/data" \
+  #   -w /opt/data \
+  #   $DOCKER_IMAGE \
+  #   --rec="recordings/$BASENAME.rec" \
+  #   --odvd="$ODVD_PATH"
+
+  rec2csv-png --rec="recordings/$BASENAME.rec" --odvd="$ODVD_PATH"
 
   # Move PNGs (if any)
   if [ -d "$ROOT/rec2csv-png/opendlv.proxy.ImageReading-0" ]; then
