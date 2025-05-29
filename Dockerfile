@@ -13,20 +13,17 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-# --------------------
 # First stage: build
-# --------------------
 FROM ubuntu:18.04 AS builder
 MAINTAINER Christian Berger "christian.berger@gu.se"
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Fix broken sources for EOL 18.04
-RUN sed -i 's/archive.ubuntu.com/old-releases.ubuntu.com/g' /etc/apt/sources.list && \
-    sed -i 's/security.ubuntu.com/old-releases.ubuntu.com/g' /etc/apt/sources.list
+# Fix EOL 18.04 sources
+RUN sed -i 's|http://archive.ubuntu.com/ubuntu|http://old-releases.ubuntu.com/ubuntu|g' /etc/apt/sources.list && \
+    sed -i 's|http://security.ubuntu.com/ubuntu|http://old-releases.ubuntu.com/ubuntu|g' /etc/apt/sources.list
 
-# Install dependencies for building
-RUN apt-get update -y && \
+RUN apt-get update && \
     apt-get install -y --no-install-recommends \
         ca-certificates \
         cmake \
@@ -34,7 +31,6 @@ RUN apt-get update -y && \
         build-essential \
         libopencv-dev
 
-# Copy source and build
 ADD . /opt/sources
 WORKDIR /opt/sources
 RUN mkdir build && \
@@ -43,28 +39,23 @@ RUN mkdir build && \
     make && make install
 
 
-# --------------------
 # Second stage: runtime
-# --------------------
 FROM ubuntu:18.04
 MAINTAINER Christian Berger "christian.berger@gu.se"
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Fix broken sources for EOL 18.04
-RUN sed -i 's/archive.ubuntu.com/old-releases.ubuntu.com/g' /etc/apt/sources.list && \
-    sed -i 's/security.ubuntu.com/old-releases.ubuntu.com/g' /etc/apt/sources.list
+# Fix EOL 18.04 sources
+RUN sed -i 's|http://archive.ubuntu.com/ubuntu|http://old-releases.ubuntu.com/ubuntu|g' /etc/apt/sources.list && \
+    sed -i 's|http://security.ubuntu.com/ubuntu|http://old-releases.ubuntu.com/ubuntu|g' /etc/apt/sources.list
 
-# Install OpenCV runtime libs
-RUN apt-get update -y && \
+RUN apt-get update && \
     apt-get install -y --no-install-recommends \
         libopencv-core3.2 \
         libopencv-highgui3.2 \
         libopencv-imgproc3.2
 
-# Add compiled binary
 WORKDIR /usr/bin
 COPY --from=builder /tmp/bin/template-opencv .
 
-# Default entrypoint
 ENTRYPOINT ["/usr/bin/template-opencv"]
