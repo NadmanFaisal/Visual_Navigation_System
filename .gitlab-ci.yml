@@ -76,11 +76,18 @@ performance-test:
         curl --silent --header "JOB-TOKEN: $CI_JOB_TOKEN" \
           "$CI_API_V4_URL/projects/$CI_PROJECT_ID/jobs/$PREV_JOB_ID/artifacts" \
           --output prev_artifacts.zip
+
         unzip -q prev_artifacts.zip -d prev_artifacts || true
-        cp -r prev_artifacts/offline-evaluation/output/steering/*.csv offline-evaluation/previous-results/steering/ || true
+
+        echo "Contents of extracted steering folder:"
+        ls -la prev_artifacts/offline-evaluation/output/steering/ || echo "⚠️ No files found."
+
+        cp prev_artifacts/offline-evaluation/output/steering/*.csv offline-evaluation/previous-results/steering/ || echo "⚠️ No previous steering files to copy."
       else
         echo "No previous job artifacts found."
       fi
+
+      rm -f jobs.json || true
 
     - echo "Running performance test script..."
     - ./performance-test.sh
