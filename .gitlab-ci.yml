@@ -49,20 +49,15 @@ build-and-test:
     # - docker build -f Dockerfile .
 
 performance-test:
-  image: python:3.10
+  image: buildpack-deps:bullseye
   stage: test
   before_script:
-    - apt-get update && apt-get install -y build-essential g++ libopencv-dev pkg-config git
-    - pip install pandas matplotlib
-    - echo "Environment is ready."
-
+    - apt-get update && apt-get install -y libopencv-dev python3 python3-pip
+    - pip3 install pandas matplotlib
   script:
     - echo "Compiling offline-evaluation.cpp..."
     - g++ -std=c++17 offline-evaluation/offline-evaluation.cpp -o offline-evaluation/offline-evaluation `pkg-config --cflags --libs opencv4`
-
-    - echo "Running offline evaluation..."
     - ./offline-evaluation/offline-evaluation
-
     - echo "Generating performance comparison plots..."
     - |
       for csv in offline-evaluation/input/csv/*/*.csv; do
@@ -71,11 +66,9 @@ performance-test:
         plot_path="offline-evaluation/output/plots/${name}_plot.png"
         python3 offline-evaluation/compare_and_plot.py "$est_csv" "$csv" "$plot_path"
       done
-
     - echo "Backing up current steering outputs for regression tracking..."
     - mkdir -p offline-evaluation/previous-results/steering
     - cp offline-evaluation/output/steering/*.csv offline-evaluation/previous-results/steering/
-
   artifacts:
     paths:
       - offline-evaluation/output/plots/
@@ -83,12 +76,13 @@ performance-test:
     expire_in: 1 week
 
 performance-regression:
-  image: python:3.10
+  image: buildpack-deps:bullseye
   stage: test
+  before_script:
+    - apt-get update && apt-get install -y python3 python3-pip
+    - pip3 install pandas matplotlib
   script:
-    - pip install pandas matplotlib
     - python3 offline-evaluation/evaluate_regression.py
-
   artifacts:
     paths:
       - offline-evaluation/output/regression_report.csv
