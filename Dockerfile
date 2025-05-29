@@ -40,8 +40,7 @@ MAINTAINER Christian Berger "christian.berger@gu.se"
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends \
+RUN apt-get install -y --no-install-recommends \
         libopencv-core-dev \
         libopencv-highgui-dev \
         libopencv-imgproc-dev
