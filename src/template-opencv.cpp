@@ -248,7 +248,10 @@ int32_t main(int32_t argc, char **argv) {
         std::unique_ptr<cluon::SharedMemory> sharedMemory{new cluon::SharedMemory{NAME}};
 
         // Creating CSV File
-        std::ofstream csvFile("/tmp/output.csv");
+        const std::string outPath = (commandlineArguments.count("out") != 0)
+            ? commandlineArguments["out"]
+            : "/tmp/output.csv";
+            std::ofstream csvFile(outPath);
         if (!csvFile.is_open()) {
             std::cerr << "ERROR: Could not open CSV file for writing.\n";
             return 1;

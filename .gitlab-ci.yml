@@ -49,94 +49,49 @@ build-and-test:
     # - docker build -f Dockerfile .
 
 performance-test:
-  image: docker:24.0.7
-  services:
-    - name: docker:24.0.7-dind
-  tags:
-    - docker-build
+  image: python:3.10
   stage: test
   before_script:
-    - echo "Installing dependencies..."
-    - apk add --no-cache git python3 py3-pip cmake g++ gcc make libstdc++ opencv-dev curl coreutils
-    - pip3 install --break-system-packages pandas matplotlib
-    - docker info
+    - apt-get update && apt-get install -y build-essential g++ libopencv-dev pkg-config git
+    - pip install pandas matplotlib
+    - echo "Environment is ready."
 
-    - echo "Building template-opencv image..."
-    - docker build -f Dockerfile -t template-opencv .
-
-    - echo "Building H264 decoder image..."
-    - git clone --branch v0.0.5 https://github.com/chalmers-revere/opendlv-video-h264-decoder.git decoder-src
-    - docker build -f decoder-src/Dockerfile -t h264decoder:v0.0.5 decoder-src
-
-    - echo "Building cluon-replay from libcluon..."
-    - git clone https://github.com/chrberger/libcluon.git
-    
-    - echo "Patching cluon.hpp to fix missing <cstdint>..."
-    - "sed -i.bak '/#include <string>/a \\#include <cstdint>' libcluon/libcluon/include/cluon/cluon.hpp"
-
-    - echo "Removing -Werror=abi to prevent ABI mismatch build failure..."
-    - sed -i 's/-Werror[a-zA-Z=-]*//g' libcluon/libcluon/CMakeLists.txt
-
-    - cd libcluon/libcluon && mkdir build && cd build
-
-    - export CXXFLAGS="-w"
-    - cmake ..
-    - make cluon-replay -j$(nproc || echo 2)
-    - cp cluon-replay /usr/local/bin/
-    - cd ../../../
-  
   script:
-    - mkdir -p results
-    - docker build -t template-app .
+    - echo "Compiling offline-evaluation.cpp..."
+    - g++ -std=c++17 offline-evaluation/offline-evaluation.cpp -o offline-evaluation/offline-evaluation `pkg-config --cflags --libs opencv4`
 
+    - echo "Running offline evaluation..."
+    - ./offline-evaluation/offline-evaluation
+
+    - echo "Generating performance comparison plots..."
     - |
-      for rec in src/recordings/CID-140-recording-*.rec; do
-        echo "Processing $rec..."
-        base=$(basename "$rec")
-
-        # Run the whole pipeline in a single container, sharing /tmp for SysV IPC
-        docker run --rm \
-          -v "$(pwd)/src/recordings:/recordings" \
-          -v "$(pwd)/results:/results" \
-          --ipc=host --net=host \
-          template-app \
-          /bin/sh -c '
-            set -e
-            base='"$base"'
-            decoder_log="/results/${base%.rec}-decoder.log"
-            rm -f /tmp/img
-            timeout 15s cluon-replay --cid=253 "/recordings/$base" &
-            replay_pid=$!
-            /usr/local/bin/opendlv-video-h264-decoder --cid=253 --name=img --width=640 --height=480 --file="/recordings/$base" > "$decoder_log" 2>&1 &
-            decoder_pid=$!
-            # Wait up to 20 seconds for shared memory to appear and be non-empty
-            for i in $(seq 1 10); do
-              if [ -s /tmp/img ]; then break; fi
-              echo "Waiting for shared memory... ($i)"
-              sleep 2
-            done
-            if [ ! -s /tmp/img ]; then
-              echo "ERROR: Shared memory segment /tmp/img not created!" >&2
-              kill $replay_pid || true
-              kill $decoder_pid || true
-              exit 1
-            fi
-            # Run template-opencv
-            /usr/bin/template-opencv --cid=253 --name=img --width=640 --height=480
-            # Cleanup
-            kill $replay_pid || true
-            kill $decoder_pid || true
-          '
-        sleep 2
+      for csv in offline-evaluation/input/csv/*/*.csv; do
+        name=$(basename "$(dirname "$csv")")
+        est_csv="offline-evaluation/output/steering/${name}_steering.csv"
+        plot_path="offline-evaluation/output/plots/${name}_plot.png"
+        python3 offline-evaluation/compare_and_plot.py "$est_csv" "$csv" "$plot_path"
       done
 
-    - echo "Plotting results..."
-    - python3 src/scripts/plot_comparison.py results/ > comparison.log
+    - echo "Backing up current steering outputs for regression tracking..."
+    - mkdir -p offline-evaluation/previous-results/steering
+    - cp offline-evaluation/output/steering/*.csv offline-evaluation/previous-results/steering/
 
   artifacts:
     paths:
-      - results/
-      - comparison.log
+      - offline-evaluation/output/plots/
+      - offline-evaluation/output/steering/
+    expire_in: 1 week
+
+performance-regression:
+  image: python:3.10
+  stage: test
+  script:
+    - pip install pandas matplotlib
+    - python3 offline-evaluation/evaluate_regression.py
+
+  artifacts:
+    paths:
+      - offline-evaluation/output/regression_report.csv
     expire_in: 1 week
 
 # coverage:

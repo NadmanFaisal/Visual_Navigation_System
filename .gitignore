@@ -1,5 +1,49 @@
-src/build/
+# Build artifacts
+/build/
+/**/build/
+/cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+install_manifest.txt
+
+# IDEs and OS
 .vscode/
-**:Zone.Identifier
-src/export
 .DS_Store
+
+# Compiled objects and binaries
+*.o
+*.out
+*.a
+*.so
+*.exe
+*.bin
+*.dll
+
+# Logs and temp files
+*.log
+*.tmp
+*.swp
+*.swo
+
+# Python cache
+__pycache__/
+*.py[cod]
+.venv/
+env/
+venv/
+
+# Offline evaluation - generated data
+offline-evaluation/input/
+offline-evaluation/output/
+offline-evaluation/previous-results/
+
+# Local shared memory test files
+opendlv.proxy.ImageReading-*
+
+# Windows metadata
+*:Zone.Identifier
+
+# Export folder if exists
+src/export
