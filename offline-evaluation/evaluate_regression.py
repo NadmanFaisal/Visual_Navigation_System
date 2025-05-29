@@ -11,6 +11,22 @@ gt_dir = Path("offline-evaluation/input/csv")
 
 results = []
 
+current_files = set(curr_file.stem for curr_file in curr_dir.glob("*.csv"))
+prev_files = set(prev_file.stem for prev_file in prev_dir.glob("*.csv"))
+
+missing_in_current = prev_files - current_files
+new_in_current = current_files - prev_files
+
+if missing_in_current:
+    print("⚠️ Warning: These files were in previous run but are missing now:")
+    for f in missing_in_current:
+        print(f" - {f}")
+
+if new_in_current:
+    print("🆕 Info: These files are new in the current run:")
+    for f in new_in_current:
+        print(f" - {f}")
+
 def accuracy_vs_gt(pred_df, gt_df):
     pred_df["key"] = pred_df["sampleTimeStamp.seconds"] * 10 + (pred_df["sampleTimeStamp.microseconds"] // 100000)
     gt_df["key"] = gt_df["sampleTimeStamp.seconds"] * 10 + (gt_df["sampleTimeStamp.microseconds"] // 100000)
@@ -27,10 +43,11 @@ def accuracy_vs_gt(pred_df, gt_df):
 for curr_file in sorted(curr_dir.glob("*.csv")):
     name = curr_file.name
     prev_file = prev_dir / name
-    gt_file = gt_dir / name.replace("_steering.csv", "") / "ground_filtered.csv"
+    gt_folder = gt_dir / name.replace("_steering.csv", "")
+    gt_file = gt_folder / "ground_filtered.csv"
 
     if not gt_file.exists():
-        results.append((name, None, None, None, "❌ No ground truth"))
+        results.append((name, None, None, None, f"❌ Missing ground truth: {gt_file}"))
         continue
 
     curr_df = pd.read_csv(curr_file, sep=";")

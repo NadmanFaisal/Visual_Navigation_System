@@ -107,6 +107,7 @@ echo "Backing up current results as previous for next run..."
 rm -rf "$ROOT/offline-evaluation/previous-results/steering"
 mkdir -p "$ROOT/offline-evaluation/previous-results/steering"
 cp "$STEERING_OUT"/*.csv "$ROOT/offline-evaluation/previous-results/steering/"
+ls recordings/*.rec | xargs -n1 basename > offline-evaluation/output/rec_files_tested.txt
 
 echo -e "\nAll done. Results saved in:"
 echo "  PNGs     => $PNG_ROOT/<recording>"
