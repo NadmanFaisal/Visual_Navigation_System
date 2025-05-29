@@ -5,42 +5,53 @@ from pathlib import Path
 STEERING_TOLERANCE = 0.09
 EPSILON = 1e-2
 
-current_dir = Path("offline-evaluation/output/steering")
-previous_dir = Path("offline-evaluation/previous-results/steering")
+curr_dir = Path("offline-evaluation/output/steering")
+prev_dir = Path("offline-evaluation/previous-results/steering")
+gt_dir = Path("offline-evaluation/input/csv")
 
 results = []
 
-def compute_accuracy(curr, prev):
-    curr["key"] = curr["sampleTimeStamp.seconds"] * 10 + (curr["sampleTimeStamp.microseconds"] // 100000)
-    prev["key"] = prev["sampleTimeStamp.seconds"] * 10 + (prev["sampleTimeStamp.microseconds"] // 100000)
+def accuracy_vs_gt(pred_df, gt_df):
+    pred_df["key"] = pred_df["sampleTimeStamp.seconds"] * 10 + (pred_df["sampleTimeStamp.microseconds"] // 100000)
+    gt_df["key"] = gt_df["sampleTimeStamp.seconds"] * 10 + (gt_df["sampleTimeStamp.microseconds"] // 100000)
+    gt_df = gt_df[np.abs(gt_df["groundSteering"]) > EPSILON]
 
-    merged = pd.merge(curr, prev, on="key", suffixes=("_est", "_prev"))
-
+    merged = pd.merge(pred_df, gt_df, on="key", suffixes=("_pred", "_gt"))
     if merged.empty:
         return 0.0
 
-    merged = merged[np.abs(merged["estimatedSteering_prev"]) > EPSILON]
-    merged["error"] = np.abs(merged["estimatedSteering_est"] - merged["estimatedSteering_prev"])
+    merged["error"] = np.abs(merged["estimatedSteering"] - merged["groundSteering"])
     acc = (merged["error"] <= STEERING_TOLERANCE).mean()
     return round(acc * 100, 2)
 
-for curr_file in sorted(current_dir.glob("*.csv")):
+for curr_file in sorted(curr_dir.glob("*.csv")):
     name = curr_file.name
-    prev_file = previous_dir / name
+    prev_file = prev_dir / name
+    gt_file = gt_dir / name.replace("_steering.csv", "") / "ground_filtered.csv"
+
+    if not gt_file.exists():
+        results.append((name, None, None, None, "❌ No ground truth"))
+        continue
+
+    curr_df = pd.read_csv(curr_file, sep=";")
+    gt_df = pd.read_csv(gt_file, sep=";")
+
+    if "estimatedSteering" not in curr_df or "groundSteering" not in gt_df:
+        results.append((name, None, None, None, "❌ Missing column"))
+        continue
+
+    curr_acc = accuracy_vs_gt(curr_df, gt_df)
 
     if not prev_file.exists():
-        results.append((name, None, None, None, "No previous result"))
+        results.append((name, None, curr_acc, None, "No previous result"))
         continue
 
-    curr = pd.read_csv(curr_file, sep=";")
-    prev = pd.read_csv(prev_file, sep=";")
-
-    if "estimatedSteering" not in curr or "estimatedSteering" not in prev:
-        results.append((name, None, None, None, "Missing column"))
+    prev_df = pd.read_csv(prev_file, sep=";")
+    if "estimatedSteering" not in prev_df:
+        results.append((name, None, curr_acc, None, "❌ Missing column in prev"))
         continue
 
-    curr_acc = compute_accuracy(curr, prev)
-    prev_acc = compute_accuracy(prev, curr)
+    prev_acc = accuracy_vs_gt(prev_df, gt_df)
     delta = round(curr_acc - prev_acc, 2)
 
     verdict = (
