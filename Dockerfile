@@ -13,47 +13,38 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-# First stage: build
-FROM ubuntu:18.04 AS builder
+
+# Stage 1: Build the application with OpenCV
+FROM ubuntu:22.04 AS builder
 MAINTAINER Christian Berger "christian.berger@gu.se"
 
 ENV DEBIAN_FRONTEND=noninteractive
-
-# Fix EOL 18.04 sources
-RUN sed -i 's|http://archive.ubuntu.com/ubuntu|http://old-releases.ubuntu.com/ubuntu|g' /etc/apt/sources.list && \
-    sed -i 's|http://security.ubuntu.com/ubuntu|http://old-releases.ubuntu.com/ubuntu|g' /etc/apt/sources.list
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
         ca-certificates \
+        build-essential \
         cmake \
         git \
-        build-essential \
         libopencv-dev
 
 ADD . /opt/sources
 WORKDIR /opt/sources
-RUN mkdir build && \
-    cd build && \
-    cmake -D CMAKE_BUILD_TYPE=Release -D CMAKE_INSTALL_PREFIX=/tmp .. && \
+RUN mkdir build && cd build && \
+    cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/tmp .. && \
     make && make install
 
-
-# Second stage: runtime
-FROM ubuntu:18.04
+# Stage 2: Runtime environment
+FROM ubuntu:22.04
 MAINTAINER Christian Berger "christian.berger@gu.se"
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Fix EOL 18.04 sources
-RUN sed -i 's|http://archive.ubuntu.com/ubuntu|http://old-releases.ubuntu.com/ubuntu|g' /etc/apt/sources.list && \
-    sed -i 's|http://security.ubuntu.com/ubuntu|http://old-releases.ubuntu.com/ubuntu|g' /etc/apt/sources.list
-
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
-        libopencv-core3.2 \
-        libopencv-highgui3.2 \
-        libopencv-imgproc3.2
+        libopencv-core-dev \
+        libopencv-highgui-dev \
+        libopencv-imgproc-dev
 
 WORKDIR /usr/bin
 COPY --from=builder /tmp/bin/template-opencv .
