@@ -15,13 +15,19 @@ PLOTS_DIR="$ROOT/offline-evaluation/output/plots"
 
 mkdir -p "$PNG_ROOT" "$CSV_ROOT" "$STEERING_OUT" "$PLOTS_DIR"
 
+if [ ! -f offline-evaluation/offline-evaluation ]; then
+  echo "Compiling offline-evaluation from source..."
+  g++ -std=c++17 -o offline-evaluation/offline-evaluation offline-evaluation/offline-evaluation.cpp $(pkg-config --cflags --libs opencv4)
+  chmod +x offline-evaluation/offline-evaluation
+fi
+
 LOOP_LIMIT=1
 
 # --- Step 1: Convert recordings to PNG + CSV ---
 # for testing purposes, we limit the loop to 1 iteration
 for REC_FILE in "$RECORDINGS_DIR"/*.rec; do
   if [ $LOOP_LIMIT -le 0 ]; then
-    echo "🔚 Loop limit reached, stopping further processing."
+    echo "Loop limit reached, stopping further processing."
     break
   fi
   BASENAME=$(basename "$REC_FILE" .rec)
@@ -33,14 +39,6 @@ for REC_FILE in "$RECORDINGS_DIR"/*.rec; do
 
   # Clean previous CSVs to avoid cross-contamination
   rm -f "$ROOT"/rec2csv-png/*.csv
-
-  # Run Docker conversion
-  # docker run --rm \
-  #   -v "$ROOT:/opt/data" \
-  #   -w /opt/data \
-  #   $DOCKER_IMAGE \
-  #   --rec="recordings/$BASENAME.rec" \
-  #   --odvd="$ODVD_PATH"
 
   rec2csv-png --rec="recordings/$BASENAME.rec" --odvd="$ODVD_PATH"
 
@@ -92,6 +90,7 @@ for rec_folder in "$PNG_ROOT"/*/; do
   rm "$EXPANDED_CSV"
 
   OUTPUT_CSV="$STEERING_OUT/${BASENAME}_steering.csv"
+
   "$ROOT"/offline-evaluation/offline-evaluation "$rec_folder" "$FILTERED_CSV" "$OUTPUT_CSV"
 
   echo "Plotting comparison for $BASENAME"

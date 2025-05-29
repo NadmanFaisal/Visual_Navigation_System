@@ -27,7 +27,7 @@ RUN pip3 install pandas matplotlib
 RUN git clone https://chromium.googlesource.com/libyuv/libyuv /opt/libyuv && \
     cd /opt/libyuv && \
     cmake . && make -j$(nproc) && make install && \
-    echo "/usr/local/lib" > /etc/ld.so.conf.d/libyuv.conf && ldconfig
+    echo "/usr/lib" > /etc/ld.so.conf.d/libyuv.conf && ldconfig
 
 # --- Build and install OpenH264 ---
 RUN git clone https://github.com/cisco/openh264.git /opt/openh264 && \
@@ -42,18 +42,18 @@ COPY . .
 RUN rm -rf /opt/data/rec2csv-png/build && \
     mkdir -p /opt/data/rec2csv-png/build && \
     cd /opt/data/rec2csv-png/build && \
-    cmake -D CMAKE_BUILD_TYPE=Release \
-          -D CMAKE_INSTALL_PREFIX=/usr \
-          .. && \
-    make && make install
+    cmake -D CMAKE_BUILD_TYPE=Release .. && \
+    make -j$(nproc) && \
+    cp rec2csv-png /usr/bin/rec2csv-png && \
+    chmod +x /usr/bin/rec2csv-png
 
 
 # --- Build offline-evaluation binary ---
-RUN g++ -std=c++17 -o /usr/local/bin/offline-evaluation \
+RUN g++ -std=c++17 -o /usr/bin/offline-evaluation \
     /opt/data/offline-evaluation/offline-evaluation.cpp \
     `pkg-config --cflags --libs opencv4`
 
 # --- Make sure both binaries are globally available ---
-RUN chmod +x /usr/local/bin/rec2csv-png /usr/local/bin/offline-evaluation
+RUN chmod +x /usr/bin/rec2csv-png /usr/bin/offline-evaluation
 
 CMD ["bash"]
