@@ -35,7 +35,7 @@ for REC_FILE in "$RECORDINGS_DIR"/*.rec; do
   rm -f "$ROOT"/rec2csv-png/*.csv
 
   # Run Docker conversion
-  docker run -ti --rm \
+  docker run --rm \
     -v "$ROOT:/opt/data" \
     -w /opt/data \
     $DOCKER_IMAGE \
