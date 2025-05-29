@@ -55,27 +55,26 @@ performance-test:
   tags: [docker-build]
   before_script:
     - chmod +x ./performance-test.sh
+    - apt-get update && apt-get install -y jq
   script:
     - echo "Setting up previous results directory..."
     - mkdir -p offline-evaluation/previous-results/steering
 
-    - echo "Attempting to fetch artifacts from previous commit..."
+    - echo "Searching for latest successful 'performance-test' job..."
     - |
-      PREV_COMMIT=$(git rev-list --parents -n 1 "$CI_COMMIT_SHA" | cut -d' ' -f2)
-      echo "Previous commit SHA: $PREV_COMMIT"
+      PREV_JOB_ID=$(curl --silent --header "PRIVATE-TOKEN: $ACCESS_TOKEN" \
+        "$CI_API_V4_URL/projects/$CI_PROJECT_ID/jobs?scope[]=success&per_page=50" | \
+        jq -r ".[] | select(.name==\"performance-test\" and .id != $CI_JOB_ID) | .id" | head -n1)
 
-      curl --silent --show-error --fail --location \
-        --header "JOB-TOKEN: $CI_JOB_TOKEN" \
-        "$CI_API_V4_URL/projects/$CI_PROJECT_ID/jobs/artifacts/$PREV_COMMIT/download?job=performance-test" \
-        --output prev_artifacts.zip || \
-      (
-        echo "Previous commit artifact not found, falling back to 'main' branch..." && \
-        curl --silent --show-error --fail --location \
-          --header "JOB-TOKEN: $CI_JOB_TOKEN" \
-          "$CI_API_V4_URL/projects/$CI_PROJECT_ID/jobs/artifacts/main/download?job=performance-test" \
-          --output prev_artifacts.zip || \
-        echo "No previous artifacts found at all."
-      )
+      if [ -n \"$PREV_JOB_ID\" ]; then
+        echo "Found previous job ID: $PREV_JOB_ID"
+        curl --silent --header "JOB-TOKEN: $CI_JOB_TOKEN" \
+          "$CI_API_V4_URL/projects/$CI_PROJECT_ID/jobs/$PREV_JOB_ID/artifacts" \
+          --output prev_artifacts.zip
+      else
+        echo "No previous successful job with artifacts found."
+        touch prev_artifacts.zip
+      fi
 
     - echo "Unzipping previous artifacts if found..."
     - unzip -q prev_artifacts.zip -d prev_artifacts || true
