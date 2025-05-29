@@ -27,6 +27,7 @@ services:
 stages:
   - build
   - test
+  - regression-check
   - deploy
 
 # Display information before we start the build.
@@ -50,14 +51,19 @@ build-and-test:
 
 performance-test:
   image: nabilsaa/ci-base:latest
-  tags:
-    - docker-build
   stage: test
+  tags: [docker-build]
   before_script:
     - chmod +x ./performance-test.sh
   script:
+    - mkdir -p offline-evaluation/previous-results/steering
+    - curl --header "JOB-TOKEN: $CI_JOB_TOKEN" \
+        "$CI_API_V4_URL/projects/$CI_PROJECT_ID/jobs/artifacts/main/download?job=performance-test" \
+        --output prev_artifacts.zip || true
+    - unzip -q prev_artifacts.zip -d prev_artifacts || true
+    - cp -r prev_artifacts/offline-evaluation/output/steering/* offline-evaluation/previous-results/steering/ || true
+
     - ./performance-test.sh
-    - mkdir -p offline-evaluation/output
     - python3 offline-evaluation/evaluate_regression.py
   artifacts:
     paths:
@@ -65,6 +71,17 @@ performance-test:
       - offline-evaluation/output/plots/
       - offline-evaluation/output/regression_report.csv
     expire_in: 1 week
+  allow_failure: false
+
+# Fail the pipeline if regression is detected
+regression-alert:
+  image: nabilsaa/ci-base:latest
+  stage: regression-check
+  tags: [docker-build]
+  script:
+    - python3 offline-evaluation/check_regression_alert.py
+  needs:
+    - job: performance-test
 
 # coverage:
 #   image: ubuntu:16.04
