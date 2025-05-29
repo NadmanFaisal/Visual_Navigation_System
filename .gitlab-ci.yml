@@ -31,9 +31,9 @@ stages:
   - deploy
 
 # Display information before we start the build.
-# before_script:
-#   - docker info
-#   - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+before_script:
+  - docker info
+  - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
 
 # This section describes what shall be done to build and test the project.
 build-and-test:
@@ -46,8 +46,8 @@ build-and-test:
     - when: on_success
   script:
     - echo "Building and testing..."
-    # - docker buildx version
-    # - docker build -f Dockerfile .
+    - docker buildx version
+    - docker build -f Dockerfile .
 
 performance-test:
   image: nabilsaa/ci-base:latest
@@ -86,32 +86,32 @@ regression-alert:
   needs:
     - performance-test
 
-# coverage:
-#   image: ubuntu:16.04
-#   tags:
-#     - docker-build
-#   stage: build
-#   before_script:
-#     # - apt-get -qq update && apt-get -qq install -y make autoconf gcc g++ gcovr ggcov lcov
-#   script:
-#     - echo "Building and testing..."
-    # - ls 
-    # - cd src
-    # - ls
-    # - g++ -std=c++11 -Wall --coverage -fprofile-arcs -ftest-coverage PrimeChecker.cpp helloworld.cpp -o helloworld
-    # - ./helloworld
-    # - ls
-    # - gcov helloworld.cpp
-    # - lcov --directory . --capture --output-file coverage.info
-    # - lcov --list coverage.info
-    # - gcovr --xml-pretty --exclude-unreachable-branches --print-summary -o coverage.xml --root ${CI_PROJECT_DIR}
-  # artifacts:
-  #   paths:
-  #     - src/coverage.xml
-  #   reports:
-  #     coverage_report:
-  #       coverage_format: cobertura
-  #       path: src/coverage.xml
+coverage:
+  image: ubuntu:16.04
+  tags:
+    - docker-build
+  stage: build
+  before_script:
+    - apt-get -qq update && apt-get -qq install -y make autoconf gcc g++ gcovr ggcov lcov
+  script:
+    - echo "Building and testing..."
+    - ls 
+    - cd src
+    - ls
+    - g++ -std=c++11 -Wall --coverage -fprofile-arcs -ftest-coverage PrimeChecker.cpp helloworld.cpp -o helloworld
+    - ./helloworld
+    - ls
+    - gcov helloworld.cpp
+    - lcov --directory . --capture --output-file coverage.info
+    - lcov --list coverage.info
+    - gcovr --xml-pretty --exclude-unreachable-branches --print-summary -o coverage.xml --root ${CI_PROJECT_DIR}
+  artifacts:
+    paths:
+      - src/coverage.xml
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: src/coverage.xml
 
 # This section describes what shall be done to deploy artefacts from the project.
 release:

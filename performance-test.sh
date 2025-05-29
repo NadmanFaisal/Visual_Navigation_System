@@ -94,11 +94,12 @@ for rec_folder in "$PNG_ROOT"/*/; do
   echo "Plotting comparison for $BASENAME"
   PREV_CSV="$ROOT/offline-evaluation/previous-results/steering/${BASENAME}_steering.csv"
 
-  python3 offline-evaluation/compare_and_plot.py \
-    "$OUTPUT_CSV" \
-    "$PREV_CSV" \
-    "$FILTERED_CSV" \
-    "$PLOTS_DIR/${BASENAME}_plot.png"
+  if [ -f "$PREV_CSV" ]; then
+    python3 offline-evaluation/compare_and_plot.py "$OUTPUT_CSV" "$FILTERED_CSV" "$PLOTS_DIR/${BASENAME}_plot.png" "$PREV_CSV"
+  else
+    echo "No previous steering file found, plotting current only."
+    python3 offline-evaluation/compare_and_plot.py "$OUTPUT_CSV" "$FILTERED_CSV" "$PLOTS_DIR/${BASENAME}_plot.png"
+  fi
     
 done
 
