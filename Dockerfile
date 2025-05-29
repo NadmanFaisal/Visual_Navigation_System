@@ -20,8 +20,9 @@ MAINTAINER Christian Berger "christian.berger@gu.se"
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends \
+RUN sed -i 's|http://archive.ubuntu.com/ubuntu|http://security.ubuntu.com/ubuntu|g' /etc/apt/sources.list && \
+    apt-get update && \
+    apt-get install -y --no-install-recommends --fix-missing \
         ca-certificates \
         build-essential \
         cmake \
@@ -34,15 +35,15 @@ RUN mkdir build && cd build && \
     cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/tmp .. && \
     make && make install
 
-# -----------------------
-
+# Runtime environment
 FROM ubuntu:22.04
 MAINTAINER Christian Berger "christian.berger@gu.se"
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends \
+RUN sed -i 's|http://archive.ubuntu.com/ubuntu|http://security.ubuntu.com/ubuntu|g' /etc/apt/sources.list && \
+    apt-get update && \
+    apt-get install -y --no-install-recommends --fix-missing \
         libopencv-dev
 
 WORKDIR /usr/bin
