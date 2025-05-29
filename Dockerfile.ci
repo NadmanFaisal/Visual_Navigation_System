@@ -1,17 +1,48 @@
 FROM buildpack-deps:bullseye
 
-# Install system dependencies (C++ compiler, OpenCV, etc.)
-RUN apt-get update && \
-    apt-get install -y \
+# --- System dependencies for CI ---
+RUN apt-get update && apt-get install -y \
     libopencv-dev \
     g++ \
     cmake \
     pkg-config \
+    libx11-dev \
+    libturbojpeg0-dev \
+    libvpx-dev \
+    git \
+    make \
     python3 \
-    python3-pip && \
-    apt-get clean
+    python3-pip \
+    nasm \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
 
-# Install Python libraries
+# --- Python packages for plotting ---
 RUN pip3 install pandas matplotlib
+
+# --- Build and install libyuv ---
+RUN git clone https://chromium.googlesource.com/libyuv/libyuv /opt/libyuv && \
+    cd /opt/libyuv && \
+    cmake . && make && make install
+
+# --- Build and install OpenH264 ---
+RUN git clone https://github.com/cisco/openh264.git /opt/openh264 && \
+    cd /opt/openh264 && \
+    make && make install PREFIX=/usr
+
+# --- Add full source code ---
+WORKDIR /opt/data
+COPY . .
+
+# --- Build rec2csv-png ---
+RUN rm -rf /opt/data/rec2csv-png/build && \
+    mkdir -p /opt/data/rec2csv-png/build && \
+    cd /opt/data/rec2csv-png/build && \
+    cmake -D CMAKE_BUILD_TYPE=Release \
+          -D CMAKE_INSTALL_PREFIX=/usr \
+          .. && \
+    make && make install
+
+# --- Ensure it's available globally ---
+RUN chmod +x /usr/bin/rec2csv-png
 
 CMD ["bash"]
