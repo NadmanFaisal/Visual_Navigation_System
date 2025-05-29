@@ -1,6 +1,9 @@
 FROM buildpack-deps:bullseye
 
-# --- System dependencies for CI ---
+# Use a more reliable mirror for apt if needed
+RUN sed -i 's|http://archive.ubuntu.com/ubuntu/|http://mirror.enzu.com/ubuntu/|g' /etc/apt/sources.list
+
+# --- Install required system dependencies ---
 RUN apt-get update && apt-get install -y \
     libopencv-dev \
     g++ \
@@ -17,19 +20,19 @@ RUN apt-get update && apt-get install -y \
     docker.io \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
-# --- Python packages for plotting ---
+# --- Install Python packages ---
 RUN pip3 install pandas matplotlib
 
 # --- Build and install libyuv ---
 RUN git clone https://chromium.googlesource.com/libyuv/libyuv /opt/libyuv && \
     cd /opt/libyuv && \
-    cmake . && make && make install && \
+    cmake . && make -j$(nproc) && make install && \
     echo "/usr/local/lib" > /etc/ld.so.conf.d/libyuv.conf && ldconfig
 
 # --- Build and install OpenH264 ---
 RUN git clone https://github.com/cisco/openh264.git /opt/openh264 && \
     cd /opt/openh264 && \
-    make && make install PREFIX=/usr
+    make -j$(nproc) && make install PREFIX=/usr
 
 # --- Add full source code ---
 WORKDIR /opt/data
@@ -44,12 +47,13 @@ RUN rm -rf /opt/data/rec2csv-png/build && \
           .. && \
     make && make install
 
-# --- Ensure it's available globally ---
-RUN chmod +x /usr/bin/rec2csv-png
 
-# --- Build offline-evaluation ---
-RUN g++ -std=c++17 -o /usr/bin/offline-evaluation \
+# --- Build offline-evaluation binary ---
+RUN g++ -std=c++17 -o /usr/local/bin/offline-evaluation \
     /opt/data/offline-evaluation/offline-evaluation.cpp \
     `pkg-config --cflags --libs opencv4`
+
+# --- Make sure both binaries are globally available ---
+RUN chmod +x /usr/local/bin/rec2csv-png /usr/local/bin/offline-evaluation
 
 CMD ["bash"]
