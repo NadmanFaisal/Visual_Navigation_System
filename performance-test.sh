@@ -24,10 +24,10 @@ LOOP_LIMIT=1
 # --- Step 1: Convert recordings to PNG + CSV ---
 # for testing purposes, we limit the loop to 1 iteration
 for REC_FILE in "$RECORDINGS_DIR"/*.rec; do
-  # if [ $LOOP_LIMIT -le 0 ]; then
-  #   echo "Loop limit reached, stopping further processing."
-  #   break
-  # fi
+  if [ $LOOP_LIMIT -le 0 ]; then
+    echo "Loop limit reached, stopping further processing."
+    break
+  fi
   BASENAME=$(basename "$REC_FILE" .rec)
   echo "Processing $BASENAME"
 
@@ -48,7 +48,7 @@ for REC_FILE in "$RECORDINGS_DIR"/*.rec; do
 
   # Move all CSVs
   mv "$ROOT"/offline-evaluation/input/csv/*.csv "$DEST_CSV_FOLDER/" || true
-  # LOOP_LIMIT=$((LOOP_LIMIT - 1))
+  LOOP_LIMIT=$((LOOP_LIMIT - 1))
 done
 
 # --- Step 2: Run offline evaluation ---
