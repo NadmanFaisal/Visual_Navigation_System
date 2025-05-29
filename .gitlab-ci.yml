@@ -60,13 +60,15 @@ performance-test:
     - echo "Setting up previous results directory..."
     - mkdir -p offline-evaluation/previous-results/steering
 
-    - echo "Searching for latest successful 'performance-test' job..."
+    - echo "Fetching latest successful performance-test job ID..."
     - |
-      PREV_JOB_ID=$(curl --silent --header "PRIVATE-TOKEN: $ACCESS_TOKEN" \
-        "$CI_API_V4_URL/projects/$CI_PROJECT_ID/jobs?scope[]=success&per_page=50" | \
-        jq -r ".[] | select(.name==\"performance-test\" and .id != $CI_JOB_ID) | .id" | head -n1)
+      curl --silent --header "PRIVATE-TOKEN: $ACCESS_TOKEN" \
+        "$CI_API_V4_URL/projects/$CI_PROJECT_ID/jobs?scope[]=success&per_page=50" > jobs.json
+      cat jobs.json | head -n 20
 
-      if [ -n \"$PREV_JOB_ID\" ]; then
+      PREV_JOB_ID=$(jq -r "map(select(.name==\"performance-test\" and .id != $CI_JOB_ID)) | .[0].id" jobs.json)
+
+      if [ -n "$PREV_JOB_ID" ]; then
         echo "Found previous job ID: $PREV_JOB_ID"
         curl --silent --header "JOB-TOKEN: $CI_JOB_TOKEN" \
           "$CI_API_V4_URL/projects/$CI_PROJECT_ID/jobs/$PREV_JOB_ID/artifacts" \
