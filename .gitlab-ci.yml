@@ -57,12 +57,9 @@ performance-test:
     - chmod +x ./performance-test.sh
   script:
     - mkdir -p offline-evaluation/previous-results/steering
-    - curl --header "JOB-TOKEN: $CI_JOB_TOKEN" \
-        "$CI_API_V4_URL/projects/$CI_PROJECT_ID/jobs/artifacts/main/download?job=performance-test" \
-        --output prev_artifacts.zip || true
+    - curl --header "JOB-TOKEN: $CI_JOB_TOKEN" "$CI_API_V4_URL/projects/$CI_PROJECT_ID/jobs/artifacts/main/download?job=performance-test" --output prev_artifacts.zip || true
     - unzip -q prev_artifacts.zip -d prev_artifacts || true
     - cp -r prev_artifacts/offline-evaluation/output/steering/* offline-evaluation/previous-results/steering/ || true
-
     - ./performance-test.sh
     - python3 offline-evaluation/evaluate_regression.py
   artifacts:
