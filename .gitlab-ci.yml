@@ -27,6 +27,7 @@ services:
 stages:
   - build
   - test
+  - regression-check
   - deploy
 
 # Display information before we start the build.
@@ -72,6 +73,16 @@ performance-test:
     expire_in: 1 week
   allow_failure: false
 
+# Fail the pipeline if regression is detected
+regression-alert:
+  image: nabilsaa/ci-base:latest
+  stage: regression-check
+  tags: [docker-build]
+  script:
+    - python3 offline-evaluation/check_regression_alert.py
+  needs:
+    - performance-test
+
 # coverage:
 #   image: ubuntu:16.04
 #   tags:
@@ -98,16 +109,6 @@ performance-test:
   #     coverage_report:
   #       coverage_format: cobertura
   #       path: src/coverage.xml
-
-# Fail the pipeline if regression is detected
-regression-alert:
-  image: nabilsaa/ci-base:latest
-  stage: regression-check
-  tags: [docker-build]
-  script:
-    - python3 offline-evaluation/check_regression_alert.py
-  dependencies:
-    - performance-test
 
 # This section describes what shall be done to deploy artefacts from the project.
 release:
