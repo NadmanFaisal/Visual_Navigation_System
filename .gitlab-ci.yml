@@ -62,29 +62,24 @@ performance-test:
 
     - echo "Fetching latest successful performance-test job ID..."
     - |
+      echo "Getting recent jobs..."
       curl --silent --header "PRIVATE-TOKEN: $ACCESS_TOKEN" \
         "$CI_API_V4_URL/projects/$CI_PROJECT_ID/jobs?scope[]=success&per_page=50" > jobs.json
 
-      if jq -e . jobs.json >/dev/null 2>&1; then
-        PREV_JOB_ID=$(jq -r \
-          'map(select(.name == "performance-test" and .status == "success" and .artifacts_file != null and .id != '"$CI_JOB_ID"')) | .[0].id' \
-          jobs.json)
+      echo "Looking for previous performance-test job..."
+      PREV_JOB_ID=$(jq \
+        --arg curr_id "$CI_JOB_ID" \
+        '.[] | select(.name == "performance-test" and (.id | tostring) != $curr_id) | .id' jobs.json | head -n1)
 
-        if [ -n "$PREV_JOB_ID" ] && [ "$PREV_JOB_ID" != "null" ]; then
-          echo "Found previous performance-test job ID: $PREV_JOB_ID"
-          curl --header "JOB-TOKEN: $CI_JOB_TOKEN" \
-            "$CI_API_V4_URL/projects/$CI_PROJECT_ID/jobs/$PREV_JOB_ID/artifacts" \
-            --output prev_artifacts.zip
-          unzip -q prev_artifacts.zip -d prev_artifacts || true
-          cp -r prev_artifacts/offline-evaluation/output/steering/*.csv offline-evaluation/previous-results/steering/ 2>/dev/null || echo "No previous CSVs found."
-        else
-          echo "No previous successful 'performance-test' job with artifacts found."
-          touch prev_artifacts.zip
-        fi
+      if [ -n "$PREV_JOB_ID" ]; then
+        echo "Found previous performance-test job ID: $PREV_JOB_ID"
+        curl --silent --header "JOB-TOKEN: $CI_JOB_TOKEN" \
+          "$CI_API_V4_URL/projects/$CI_PROJECT_ID/jobs/$PREV_JOB_ID/artifacts" \
+          --output prev_artifacts.zip
+        unzip -q prev_artifacts.zip -d prev_artifacts || true
+        cp -r prev_artifacts/offline-evaluation/output/steering/*.csv offline-evaluation/previous-results/steering/ || true
       else
-        echo "Failed to parse jobs.json:"
-        cat jobs.json
-        exit 1
+        echo "No previous job artifacts found."
       fi
 
     - echo "Running performance test script..."
