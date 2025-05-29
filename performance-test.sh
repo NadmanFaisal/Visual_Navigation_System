@@ -103,6 +103,11 @@ for rec_folder in "$PNG_ROOT"/*/; do
     
 done
 
+echo "Backing up current results as previous for next run..."
+rm -rf "$ROOT/offline-evaluation/previous-results/steering"
+mkdir -p "$ROOT/offline-evaluation/previous-results/steering"
+cp "$STEERING_OUT"/*.csv "$ROOT/offline-evaluation/previous-results/steering/"
+
 echo -e "\nAll done. Results saved in:"
 echo "  PNGs     => $PNG_ROOT/<recording>"
 echo "  CSVs     => $CSV_ROOT/<recording>"
