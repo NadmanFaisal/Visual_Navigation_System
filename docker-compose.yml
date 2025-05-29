@@ -1,0 +1,52 @@
+services:
+  vehicleview:
+    image: chrberger/opendlv-vehicle-view:v0.0.64
+    container_name: vehicleview
+    volumes:
+      - ./src/recordings:/opt/vehicle-view/recordings
+      - /var/run/docker.sock:/var/run/docker.sock
+    ports:
+      - "8081:8081"
+    network_mode: bridge
+    ipc: host
+
+  decoder:
+    image: h264decoder:v0.0.5
+    container_name: decoder
+    depends_on:
+      - vehicleview
+    command: ["--cid=253", "--name=img"]
+    environment:
+      - DISPLAY=:0
+    volumes:
+      - /tmp:/tmp
+      - ./process_results:/opt/output
+    network_mode: bridge
+    ipc: host
+
+  estimator:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: my-opencv-example:latest
+    container_name: estimator
+    depends_on:
+      - decoder
+    environment:
+      - DISPLAY=:0
+    volumes:
+      - /tmp:/tmp
+      - ./process_results:/opt/output
+    ipc: host
+    entrypoint: >
+      sh -c "for i in $(seq 1 30); do ipcs -m | grep img && echo 'Shared memory found' && break; echo 'Waiting for shared memory...' && sleep 1; done && template-opencv --cid=253 --name=img --width=640 --height=480 --verbose > /opt/output/output.csv"
+
+  puppeteer:
+    image: node:20-slim
+    container_name: puppeteer
+    working_dir: /scripts
+    volumes:
+      - ./src/scripts:/scripts
+    entrypoint: ["sh", "-c", "npm install && node extract_gui_data.js"]
+    depends_on:
+      - vehicleview

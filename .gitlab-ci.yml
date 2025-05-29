@@ -1,125 +1,34 @@
-# Copyright (C) 2025  Christian Berger
-#
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU General Public License as published by
-# the Free Software Foundation, either version 3 of the License, or
-# (at your option) any later version.
-#
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-# GNU General Public License for more details.
-#
-# You should have received a copy of the GNU General Public License
-# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+# .gitlab-ci.yml
+image: node:20-slim
 
-# Which Docker image shall be used on the GitLab runner?
-image: docker:24.0.7
+services:
+  - docker:24.0.7-dind
 
-# Details about how to connect to the Docker service to run this build.
 variables:
   DOCKER_HOST: tcp://docker:2375
   DOCKER_TLS_CERTDIR: ""
 
-services:
-  - name: docker:24.0.7-dind
-
 stages:
   - build
-  - test
-  - visualize
-  - deploy
+  - run
+  - extract
 
-# Display information before we start the build.
-# before_script:
-#   - docker info
-#   - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-
-# This section describes what shall be done to build and test the project.
-build-and-test:
-  tags:
-    - docker-build
+build-app:
   stage: build
-  rules:
-    - if: $CI_COMMIT_TAG
-      when: never 
-    - when: on_success
   script:
-    - echo "Building and testing..."
-    # - docker buildx version   temporarily commenting to reduce pipeline time
-    # - docker build -f Dockerfile . temporarily commenting to reduce pipeline time
+    - docker build -f Dockerfile .
 
-# coverage:
-#   image: ubuntu:16.04
-#   tags:
-#     - docker-build
-#   stage: test
-#   before_script:
-#     # - apt-get -qq update && apt-get -qq install -y make autoconf gcc g++ gcovr ggcov lcov
-#   script:
-#     - echo "Building and testing..."
-    # - ls 
-    # - cd src
-    # - ls
-    # - g++ -std=c++11 -Wall --coverage -fprofile-arcs -ftest-coverage PrimeChecker.cpp helloworld.cpp -o helloworld
-    # - ./helloworld
-    # - ls
-    # - gcov helloworld.cpp
-    # - lcov --directory . --capture --output-file coverage.info
-    # - lcov --list coverage.info
-    # - gcovr --xml-pretty --exclude-unreachable-branches --print-summary -o coverage.xml --root ${CI_PROJECT_DIR}
-  # artifacts:
-  #   paths:
-  #     - src/coverage.xml
-  #   reports:
-  #     coverage_report:
-  #       coverage_format: cobertura
-  #       path: src/coverage.xml
-
-visualize:
-  image: python:3.9-slim
-  stage: visualize
-  before_script:
-    - pip install pandas matplotlib
-    - mkdir -p results
+run-system:
+  stage: run
   script:
-    - echo "Docker info"
-    - docker info  
-    - echo "Starting replay"
-    - docker run -d --rm --name od4-replay --init --ipc=host --net=host \
-        -v "$CI_PROJECT_DIR/recordings:/opt/vehicle-view/recordings" \
-        registry.opendlv.org/community/opendlv-data-replay-video-h264:latest \
-        --cid=253 --name img --argb --verbose
+    - docker-compose -f docker-compose.yml up -d
+    - sleep 10
 
-    - echo "Running decoder"
-    - xvfb-run docker run --rm --name h264dec -v $CI_PROJECT_DIR/results:/tmp \
-        h264decoder:v0.0.5 --cid=253 --name=img
-
-    - echo "Running my algorithm"
-    - xvfb-run docker run --rm --name opencvproc --ipc=host -v $CI_PROJECT_DIR/results:/tmp \
-        my-opencv-example:latest --cid=253 --name=img --width=640 --height=480 --verbose
-
-    - echo "Plotting"
-    - python scripts/plot_csv.py results/output.csv results/steering_plot.png
-
-  artifacts:
-    paths:
-      - results/output.csv
-      - results/steering_plot.png
-
-# This section describes what shall be done to deploy artefacts from the project.
-release:
-  tags:
-    - docker-build
-  stage: deploy
-  rules:
-    - if: '$CI_COMMIT_TAG =~ /^v?\d+\.\d+\.\d+$/'
-      when: on_success 
-    - when: never
+extract-gui-data:
+  stage: extract
   script:
-    # - docker build -f src/Dockerfile -t "$CI_REGISTRY_IMAGE":"$CI_COMMIT_TAG" .
-    - docker buildx create --use
-    - docker buildx build --provenance=false -f Dockerfile --push --platform linux/arm/v7,linux/arm64/v8,linux/amd64 --tag "$CI_REGISTRY_IMAGE":"$CI_COMMIT_TAG" .
-    # - docker push "$CI_REGISTRY_IMAGE":"$CI_COMMIT_TAG"
+    - cd src/scripts
+    - npm install
+    - node extract_gui_data.js
   dependencies:
-    - build-and-test
+    - run-system
