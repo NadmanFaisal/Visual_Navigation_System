@@ -49,7 +49,7 @@ build-and-test:
     # - docker build -f Dockerfile .
 
 performance-test:
-  image: registry.gitlab.com/YOUR_PROJECT/ci-base:latest
+  image: nabilsaa/ci-base:latest
   stage: test
   script:
     - mkdir -p offline-evaluation/output/plots
@@ -75,7 +75,7 @@ performance-test:
     expire_in: 1 week
 
 performance-regression:
-  image: registry.gitlab.com/YOUR_PROJECT/ci-base:latest
+  image: nabilsaa/ci-base:latest
   stage: test
   script:
     - mkdir -p offline-evaluation/output
