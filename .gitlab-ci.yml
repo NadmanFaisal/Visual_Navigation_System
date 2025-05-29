@@ -53,39 +53,16 @@ performance-test:
   tags:
     - docker-build
   stage: test
+  before_script:
+    - chmod +x offline-evaluation/performance-test.sh
   script:
-    - mkdir -p offline-evaluation/output/plots
-    - mkdir -p offline-evaluation/output/steering
-    - echo "Compiling offline-evaluation.cpp..."
-    - g++ -std=c++17 offline-evaluation/offline-evaluation.cpp -o offline-evaluation/offline-evaluation `pkg-config --cflags --libs opencv4`
-    - ./offline-evaluation/offline-evaluation
-    - echo "Generating performance comparison plots..."
-    - |
-      for csv in offline-evaluation/input/csv/*/*.csv; do
-        name=$(basename "$(dirname "$csv")")
-        est_csv="offline-evaluation/output/steering/${name}_steering.csv"
-        plot_path="offline-evaluation/output/plots/${name}_plot.png"
-        python3 offline-evaluation/compare_and_plot.py "$est_csv" "$csv" "$plot_path"
-      done
-    - echo "Backing up current steering outputs for regression tracking..."
-    - mkdir -p offline-evaluation/previous-results/steering
-    - cp offline-evaluation/output/steering/*.csv offline-evaluation/previous-results/steering/
-  artifacts:
-    paths:
-      - offline-evaluation/output/plots/
-      - offline-evaluation/output/steering/
-    expire_in: 1 week
-
-performance-regression:
-  image: nabilsaa/ci-base:latest
-  tags:
-    - docker-build
-  stage: test
-  script:
+    - ./offline-evaluation/performance-test.sh
     - mkdir -p offline-evaluation/output
     - python3 offline-evaluation/evaluate_regression.py
   artifacts:
     paths:
+      - offline-evaluation/output/steering/
+      - offline-evaluation/output/plots/
       - offline-evaluation/output/regression_report.csv
     expire_in: 1 week
 
