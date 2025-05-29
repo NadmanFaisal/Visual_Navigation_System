@@ -54,9 +54,9 @@ performance-test:
     - docker-build
   stage: test
   before_script:
-    - chmod +x offline-evaluation/performance-test.sh
+    - chmod +x ./performance-test.sh
   script:
-    - ./offline-evaluation/performance-test.sh
+    - ./performance-test.sh
     - mkdir -p offline-evaluation/output
     - python3 offline-evaluation/evaluate_regression.py
   artifacts:
