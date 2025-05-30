@@ -51,9 +51,6 @@ for curr_file in sorted(curr_dir.glob("*.csv")):
     gt_file = gt_folder / "ground_filtered.csv"
 
     print(f"🔍 Evaluating {name}...")
-    print("Current:", curr_df.columns)
-    print("Previous:", prev_df.columns)
-    print("GT:", gt_df.columns)
 
     if not gt_file.exists():
         print(f"❌ Missing ground truth file: {gt_file}")
@@ -67,6 +64,10 @@ for curr_file in sorted(curr_dir.glob("*.csv")):
         print(f"❌ Error reading CSVs: {e}")
         results.append((name, None, None, None, "❌ Error reading CSVs"))
         continue
+
+    # ✅ Now it's safe to inspect the columns
+    print("Current:", curr_df.columns)
+    print("GT:", gt_df.columns)
 
     if "estimatedSteering" not in curr_df.columns or "groundSteering" not in gt_df.columns:
         results.append((name, None, None, None, "❌ Missing column"))
