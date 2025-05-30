@@ -35,10 +35,10 @@ def unify_and_plot(curr_path, ground_path, output_plot_path, prev_path=None):
 
     # Plotting
     plt.figure(figsize=(12, 6))
-    plt.plot(merged["timestamp"], merged["groundSteering"], label="Ground Truth", linewidth=2)
-    plt.plot(merged["timestamp"], merged["estimatedSteering_curr"], label="Current Estimate", linestyle="--")
+    plt.plot(merged["timestamp"], merged["groundSteering"], label="Ground Truth", color="black", linewidth=2)
+    plt.plot(merged["timestamp"], merged["estimatedSteering_curr"], label="Current Estimate", color="red", linewidth=2)
     if has_prev and "estimatedSteering_prev" in merged:
-        plt.plot(merged["timestamp"], merged["estimatedSteering_prev"], label="Previous Estimate", linestyle=":")
+        plt.plot(merged["timestamp"], merged["estimatedSteering_prev"], label="Previous Estimate", color="yellow", linewidth=2)
 
     title = "Steering Comparison (Current vs Ground Truth"
     if has_prev:
