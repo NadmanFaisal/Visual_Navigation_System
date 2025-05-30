@@ -44,9 +44,9 @@ g++ -std=c++17 -o offline-evaluation/offline-evaluation offline-evaluation/offli
 chmod +x offline-evaluation/offline-evaluation
 
 # --- Convert recordings to PNG + CSV ---
-LOOP_LIMIT=1
+# LOOP_LIMIT=1
 for REC_FILE in "$RECORDINGS_DIR"/*.rec; do
-  if [ $LOOP_LIMIT -le 0 ]; then break; fi
+  # if [ $LOOP_LIMIT -le 0 ]; then break; fi
   BASENAME=$(basename "$REC_FILE" .rec)
   echo "🎞️ Processing $BASENAME"
 
@@ -63,7 +63,7 @@ for REC_FILE in "$RECORDINGS_DIR"/*.rec; do
   fi
 
   mv "$ROOT"/offline-evaluation/input/csv/*.csv "$DEST_CSV/" || true
-  LOOP_LIMIT=$((LOOP_LIMIT - 1))
+  # LOOP_LIMIT=$((LOOP_LIMIT - 1))
 done
 
 # --- Offline Evaluation ---
