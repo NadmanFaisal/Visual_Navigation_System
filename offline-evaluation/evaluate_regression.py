@@ -51,6 +51,9 @@ for curr_file in sorted(curr_dir.glob("*.csv")):
     gt_file = gt_folder / "ground_filtered.csv"
 
     print(f"🔍 Evaluating {name}...")
+    print("Current:", curr_df.columns)
+    print("Previous:", prev_df.columns)
+    print("GT:", gt_df.columns)
 
     if not gt_file.exists():
         print(f"❌ Missing ground truth file: {gt_file}")
